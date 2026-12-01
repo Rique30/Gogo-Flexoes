@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sombras do Destino</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#0f0c11">
+<meta name="theme-color" content="#0a0606">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -13,20 +13,20 @@
 /* Layout: sticky header with tabs on desktop, app-style bottom bar on phones; one panel visible at a time. */
 :root {
   color-scheme: dark;
-  --bg: #0f0c11;
-  --surface: #1a1420;
-  --surface-2: #231a2a;
-  --line: #3a2c3f;
-  --line-strong: #5a4560;
-  --text: #f3e9da;
-  --muted: #b5a6b3;
-  --gold: #e8c07a;
-  --gold-soft: rgba(232, 192, 122, .14);
-  --on-gold: #23171c;
-  --ember: #e0735f;
-  --ember-soft: rgba(224, 115, 95, .14);
-  --missed: #45202b;
-  --missed-line: #6b2f3e;
+  --bg: #0a0606;
+  --surface: #160d0d;
+  --surface-2: #211212;
+  --line: #3d1d1f;
+  --line-strong: #6a2a2c;
+  --text: #f6ecd9;
+  --muted: #bfaa9f;
+  --gold: #e6b84f;
+  --gold-soft: rgba(230, 184, 79, .14);
+  --on-gold: #1c0e08;
+  --ember: #e0333c;
+  --ember-soft: rgba(224, 51, 60, .16);
+  --missed: #4d1216;
+  --missed-line: #86202a;
   --font-display: "Cinzel", "Trajan Pro", Georgia, serif;
   --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius: 14px;
@@ -54,7 +54,7 @@ p { margin: 0; }
 .num { font-variant-numeric: tabular-nums; }
 
 /* Header and navigation */
-.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top { box-shadow: 0 1px 0 rgba(224, 51, 60, .35); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 1.25rem; min-height: 64px; }
 .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--text); margin-right: auto; }
 .brand svg { flex: none; }
@@ -95,13 +95,13 @@ main { padding-block: 1.5rem 2rem; }
 .stack { display: grid; gap: .75rem; }
 
 /* Hero */
-.hero { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: clamp(1rem, 4vw, 2.5rem); align-items: center; padding: clamp(1.25rem, 4vw, 2.25rem); background: radial-gradient(120% 140% at 0% 0%, #3b2133 0%, #1f1726 55%, var(--surface) 100%); border: 1px solid var(--line-strong); border-radius: calc(var(--radius) + 4px); }
-.hero::after { content: ""; position: absolute; inset: -40% -10% auto auto; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, var(--gold-soft), transparent 65%); pointer-events: none; animation: drift 9s ease-in-out infinite alternate; }
+.hero { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: clamp(1rem, 4vw, 2.5rem); align-items: center; padding: clamp(1.25rem, 4vw, 2.25rem); background: radial-gradient(120% 140% at 0% 0%, #6b0f16 0%, #240b0d 55%, var(--surface) 100%); border: 1px solid var(--line-strong); border-radius: calc(var(--radius) + 4px); }
+.hero::after { content: ""; position: absolute; inset: -40% -10% auto auto; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(224, 51, 60, .28), transparent 65%); pointer-events: none; animation: drift 9s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: translate(-40px, 30px); } }
 .emblem { position: relative; width: clamp(120px, 26vw, 168px); aspect-ratio: 1; max-width: 100%; }
 .emblem svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .emblem .track { stroke: rgba(255, 255, 255, .08); }
-.emblem .arc { stroke: var(--gold); transition: stroke-dashoffset 1.1s var(--ease); filter: drop-shadow(0 0 6px rgba(232, 192, 122, .45)); }
+.emblem .arc { stroke: var(--gold); transition: stroke-dashoffset 1.1s var(--ease); filter: drop-shadow(0 0 6px rgba(230, 184, 79, .45)); }
 .emblem .inner { stroke: var(--line-strong); }
 .emblem-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .emblem-label small { font-size: .62rem; letter-spacing: .2em; color: var(--muted); font-weight: 800; }
@@ -111,9 +111,9 @@ main { padding-block: 1.5rem 2rem; }
 .xp { margin-top: 1rem; display: grid; gap: .4rem; max-width: 460px; }
 .xp-row { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); gap: 1rem; }
 .bar { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
-.bar > i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gold), #f4dcaa); transition: width .9s var(--ease); }
+.bar > i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--gold), #f6dc9a); transition: width .9s var(--ease); }
 .bar.thin { height: 6px; }
-.bar.ember > i { background: linear-gradient(90deg, var(--ember), #f0a08f); }
+.bar.ember > i { background: linear-gradient(90deg, var(--ember), #ff7a6e); }
 @media (max-width: 520px) { .hero { grid-template-columns: 1fr; justify-items: start; } }
 
 /* Stats */
@@ -138,12 +138,12 @@ button:hover { filter: brightness(1.06); }
 button:active { transform: scale(.97); }
 button.ghost { background: transparent; color: var(--text); border-color: var(--line-strong); }
 button.ghost:hover { border-color: var(--gold); }
-button.danger { background: var(--ember); color: #250f0b; }
+button.danger { background: var(--ember); color: #fff3e6; }
 button.small { padding: .4rem .7rem; font-size: .8rem; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 form { display: grid; gap: .55rem; }
 label { font-weight: 600; font-size: .9rem; }
-input, select { width: 100%; font: inherit; color: var(--text); background: #140f18; border: 1px solid var(--line-strong); border-radius: 10px; padding: .7rem .85rem; transition: border-color .2s, box-shadow .2s; }
+input, select { width: 100%; font: inherit; color: var(--text); background: #0f0808; border: 1px solid var(--line-strong); border-radius: 10px; padding: .7rem .85rem; transition: border-color .2s, box-shadow .2s; }
 input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
 .field-note { font-size: .82rem; color: var(--muted); }
 
@@ -164,6 +164,17 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .habit input:checked ~ span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
 .habit input:focus-visible + .check { outline: 2px solid var(--gold); outline-offset: 2px; }
 @keyframes pop { 50% { transform: scale(1.18); } }
+.habits-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.habit-form { display: grid; gap: .6rem; padding: .85rem; border-radius: 10px; background: var(--surface-2); border: 1px dashed var(--line-strong); }
+.habit-form .row-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.habit-days-note { font-size: .78rem; color: var(--muted); }
+.habit-rows { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.habit-row { display: grid; gap: .45rem; padding: .65rem .75rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.habit-row-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; }
+.habit-row-top span { min-width: 0; overflow-wrap: anywhere; }
+.day-toggles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day-toggles button { padding: .4rem 0; border-radius: 7px; font-size: .72rem; font-weight: 800; background: #0f0808; color: var(--muted); border: 1px solid var(--line); min-width: 0; }
+.day-toggles button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
 .empty { color: var(--muted); padding: .9rem; border: 1px dashed var(--line-strong); border-radius: 10px; font-size: .9rem; }
 
 /* Journey */
@@ -173,9 +184,9 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .streak svg { animation: flicker 2.4s ease-in-out infinite; }
 @keyframes flicker { 50% { transform: scale(1.08) rotate(-3deg); opacity: .85; } }
 .days { list-style: none; padding: 0; margin: 1rem 0 .75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; }
-.days li { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; font-size: .72rem; font-weight: 700; color: var(--muted); background: #140f18; border: 1px solid var(--line); font-variant-numeric: tabular-nums; animation: cell .4s var(--ease) both; animation-delay: calc(var(--i) * 9ms); }
+.days li { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; font-size: .72rem; font-weight: 700; color: var(--muted); background: #0f0808; border: 1px solid var(--line); font-variant-numeric: tabular-nums; animation: cell .4s var(--ease) both; animation-delay: calc(var(--i) * 9ms); }
 .days li.done { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
-.days li.missed { background: var(--missed); color: #e3a1ad; border-color: var(--missed-line); }
+.days li.missed { background: var(--missed); color: #ff9a9f; border-color: var(--missed-line); }
 .days li.today { outline: 2px solid var(--gold); outline-offset: 1px; color: var(--text); }
 @keyframes cell { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .8rem; color: var(--muted); }
@@ -216,7 +227,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .entry .what small { display: block; color: var(--muted); font-size: .8rem; }
 .entry .xp-tag { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
 .entry.penalty .xp-tag { color: var(--ember); }
-textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMono-Regular", Menlo, monospace; background: #140f18; color: var(--text); border: 1px solid var(--line-strong); border-radius: 10px; padding: .75rem; }
+textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMono-Regular", Menlo, monospace; background: #0f0808; color: var(--text); border: 1px solid var(--line-strong); border-radius: 10px; padding: .75rem; }
 
 .chips { list-style: none; margin: .25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
 .chips li { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .35rem .3rem .75rem; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 600; font-size: .88rem; animation: cell .3s var(--ease); }
@@ -224,7 +235,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .chips button:hover { color: var(--ember); background: var(--ember-soft); }
 
 /* Gym */
-:root { --g-peito: #e39a7c; --g-costas: #86acd6; --g-pernas: #93c79a; --g-ombros: #c99ad6; --g-bracos: #e8c07a; --g-core: #7fc4c0; --g-outros: #a99aa8; }
+:root { --g-peito: #e39a7c; --g-costas: #86acd6; --g-pernas: #93c79a; --g-ombros: #c99ad6; --g-bracos: #e6b84f; --g-core: #7fc4c0; --g-outros: #a99aa8; }
 .gym-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); align-items: start; }
 .gym-side { display: grid; gap: 1rem; position: sticky; top: calc(80px + env(safe-area-inset-top, 0px)); }
 @media (max-width: 900px) { .gym-layout { grid-template-columns: 1fr; } .gym-side { position: static; } }
@@ -239,7 +250,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .chart-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 2px; background: repeating-linear-gradient(to top, transparent 0 32px, rgba(255,255,255,.04) 32px 33px); }
 .chart-col { display: grid; justify-items: center; align-content: end; gap: 4px; height: 100%; min-width: 0; }
 .chart-col b { font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.chart-col i { width: 100%; max-width: 30px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #f4dcaa, var(--gold)); transform-origin: bottom; animation: rise .7s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+.chart-col i { width: 100%; max-width: 30px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #f6dc9a, var(--gold)); transform-origin: bottom; animation: rise .7s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
 .chart-col i.zero { height: 3px !important; background: var(--line-strong); }
 .chart-labels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; text-align: center; font-size: .7rem; font-weight: 800; color: var(--muted); }
 .chart-labels .now { color: var(--gold); }
@@ -279,7 +290,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .ex-days-head { display: flex; justify-content: space-between; gap: .5rem; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .ex-days-head span:last-child { text-transform: none; letter-spacing: 0; font-weight: 700; color: var(--text); text-align: right; }
 .mini-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-.mini-days span { display: grid; place-items: center; gap: 2px; padding: .35rem 0; border-radius: 8px; background: #140f18; border: 1px solid var(--line); font-size: .7rem; font-weight: 800; color: var(--muted); min-width: 0; }
+.mini-days span { display: grid; place-items: center; gap: 2px; padding: .35rem 0; border-radius: 8px; background: #0f0808; border: 1px solid var(--line); font-size: .7rem; font-weight: 800; color: var(--muted); min-width: 0; }
 .mini-days span b { font-size: .62rem; font-weight: 700; opacity: .8; font-variant-numeric: tabular-nums; }
 .mini-days span.on { background: var(--gold); border-color: var(--gold); color: var(--on-gold); animation: pop .4s var(--ease); }
 .mini-days span.now { border-color: var(--gold); }
@@ -293,7 +304,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .icon-btn { width: 30px; height: 30px; padding: 0; border-radius: 8px; background: transparent; color: var(--muted); border: 1px solid transparent; }
 .icon-btn:hover { color: var(--ember); background: var(--ember-soft); }
 .num-field { display: grid; gap: .35rem; min-width: 0; }
-.num-input { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #140f18; }
+.num-input { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; background: #0f0808; }
 .num-input:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
 .num-input input { border: 0; border-radius: 0; text-align: center; padding: .65rem .2rem; background: transparent; box-shadow: none !important; font-weight: 800; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .num-input input::-webkit-outer-spin-button, .num-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -310,9 +321,9 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 
 /* Workout plans */
 .plans-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-.today-plan { display: grid; gap: .8rem; padding: clamp(1rem, 3vw, 1.4rem); border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: radial-gradient(120% 160% at 0% 0%, #3a2430, var(--surface) 70%); animation: enter .4s var(--ease); }
+.today-plan { display: grid; gap: .8rem; padding: clamp(1rem, 3vw, 1.4rem); border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: radial-gradient(120% 160% at 0% 0%, #4f1016, var(--surface) 70%); animation: enter .4s var(--ease); }
 .day-view { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: .6rem; }
-.day-view button { position: relative; padding: .5rem 0; border-radius: 8px; font-size: .74rem; font-weight: 800; background: #140f18; color: var(--muted); border: 1px solid var(--line); min-width: 0; }
+.day-view button { position: relative; padding: .5rem 0; border-radius: 8px; font-size: .74rem; font-weight: 800; background: #0f0808; color: var(--muted); border: 1px solid var(--line); min-width: 0; }
 .day-view button.has-plan { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
 .day-view button.has-plan::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
 .day-view button.now { outline: 2px solid var(--gold); outline-offset: 1px; }
@@ -333,7 +344,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .plan-top { display: flex; align-items: start; justify-content: space-between; gap: .5rem; }
 .plan-top strong { font-size: 1.02rem; overflow-wrap: anywhere; min-width: 0; }
 .day-chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.day-chips span, .day-pick label { display: grid; place-items: center; padding: .35rem 0; border-radius: 7px; font-size: .72rem; font-weight: 800; background: #140f18; border: 1px solid var(--line); color: var(--muted); min-width: 0; }
+.day-chips span, .day-pick label { display: grid; place-items: center; padding: .35rem 0; border-radius: 7px; font-size: .72rem; font-weight: 800; background: #0f0808; border: 1px solid var(--line); color: var(--muted); min-width: 0; }
 .day-chips span.on { background: var(--gold-soft); color: var(--gold); border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
 .day-chips span.on.done { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
 .day-chips span.now { outline: 2px solid var(--gold); outline-offset: 1px; }
@@ -358,7 +369,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 /* Powers */
 .hero-title { margin-top: .1rem; font-weight: 700; color: var(--gold); font-size: .95rem; }
 .hero-title span { color: var(--muted); font-weight: 600; }
-.crown { position: absolute; top: -14%; left: 50%; width: 42%; transform: translateX(-50%); color: var(--gold); filter: drop-shadow(0 0 8px rgba(232, 192, 122, .6)); animation: float-crown 3s ease-in-out infinite alternate; }
+.crown { position: absolute; top: -14%; left: 50%; width: 42%; transform: translateX(-50%); color: var(--gold); filter: drop-shadow(0 0 8px rgba(230, 184, 79, .6)); animation: float-crown 3s ease-in-out infinite alternate; }
 @keyframes float-crown { to { transform: translate(-50%, -4px); } }
 .power-section { display: grid; gap: .75rem; }
 .power-section > h3 { font-family: var(--font-display); font-size: 1.3rem; }
@@ -397,8 +408,8 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 /* Toast */
 .toasts { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: grid; gap: .5rem; width: min(92vw, 380px); pointer-events: none; }
 @media (min-width: 761px) { .toasts { bottom: auto; top: calc(80px + env(safe-area-inset-top, 0px)); } }
-.toast { display: flex; gap: .75rem; align-items: center; padding: .8rem 1rem; border-radius: 12px; background: #2a2030; border: 1px solid var(--line-strong); box-shadow: 0 18px 40px -18px #000; animation: toast-in .45s var(--ease); }
-.toast.big { border-color: var(--gold); background: radial-gradient(120% 160% at 0% 0%, #4a2d36, #2a2030); }
+.toast { display: flex; gap: .75rem; align-items: center; padding: .8rem 1rem; border-radius: 12px; background: #1e1010; border: 1px solid var(--line-strong); box-shadow: 0 18px 40px -18px #000; animation: toast-in .45s var(--ease); }
+.toast.big { border-color: var(--gold); background: radial-gradient(120% 160% at 0% 0%, #5c1218, #1e1010); }
 .toast.bad { border-color: var(--ember); }
 .toast strong { display: block; }
 .toast small { color: var(--muted); }
@@ -418,7 +429,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#inicio" aria-label="Sombras do Destino, início">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#e8c07a" stroke-width="2.5"/><circle cx="17" cy="17" r="8.5" fill="none" stroke="#e8c07a" stroke-opacity=".45" stroke-width="2"/><circle cx="17" cy="3" r="2.6" fill="#e8c07a"/></svg>
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#e6b84f" stroke-width="2.5"/><circle cx="17" cy="17" r="8.5" fill="none" stroke="#e6b84f" stroke-opacity=".45" stroke-width="2"/><circle cx="17" cy="3" r="2.6" fill="#e6b84f"/></svg>
       <span><b>SOMBRAS <span>DO DESTINO</span></b><span id="sync" class="sync">Salvando neste navegador</span></span>
     </a>
     <nav class="tabs" aria-label="Seções" data-nav></nav>
@@ -466,7 +477,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
         <p class="muted" id="weekly-summary">0 de 4 dias de treino nesta semana</p>
         <div class="bar" id="weekly-bar"><i></i></div>
         <div class="today-item">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8c07a" stroke-width="2" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e6b84f" stroke-width="2" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg>
           <div class="label"><strong id="home-streak">0 dias seguidos</strong><small id="home-journey">Dia 1 de 66 da jornada</small></div>
           <a class="btn ghost small" href="#jornada" style="background:transparent;color:var(--text);border-color:var(--line-strong)">Ver</a>
         </div>
@@ -484,8 +495,16 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
       <div class="stack">
         <div class="stack" id="missions"></div>
         <section class="card stack" aria-labelledby="habits-title">
-          <h3 id="habits-title">Hábitos de hoje</h3>
+          <div class="habits-head"><h3 id="habits-title">Hábitos de hoje</h3><button type="button" class="ghost small" id="habit-new">+ Novo hábito</button></div>
+          <form id="habit-quick" class="habit-form" hidden>
+            <label for="habit-quick-name">Nome do hábito</label>
+            <input id="habit-quick-name" type="text" maxlength="60" required placeholder="Ex.: Meditar 5 min">
+            <div><p class="habit-days-note" id="habit-quick-label">Em quais dias?</p><div class="day-toggles" id="habit-quick-days" role="group" aria-labelledby="habit-quick-label"></div></div>
+            <p id="habit-quick-feedback" class="field-note" role="status"></p>
+            <div class="row-btns"><button type="submit">Criar hábito</button><button type="button" class="ghost" id="habit-quick-cancel">Cancelar</button></div>
+          </form>
           <ul class="habits" id="habits-today"></ul>
+          <p class="habit-days-note" id="habits-off"></p>
         </section>
       </div>
       <section class="card" id="registro" aria-labelledby="register-title">
@@ -602,7 +621,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
         <button type="button" class="switch" id="hard-toggle" role="switch" aria-checked="false" aria-labelledby="hard-title"></button>
       </div>
       <ul class="rules">
-        <li>As metas das missões sobem: 30 flexões, 30 agachamentos e 4 km de corrida.</li>
+        <li>As metas das missões sobem: 30 flexões, 50 abdominais e 4 km de corrida.</li>
         <li>Cada missão concluída vale 40 XP de bônus em vez de 20.</li>
         <li>Cada dia perdido tira 30 XP.</li>
         <li>Perder 2 dias seguidos recomeça a jornada no Dia 1.</li>
@@ -672,12 +691,13 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
       <section class="card stack" aria-labelledby="hab-title">
         <h3 id="hab-title">Meus hábitos</h3>
         <form id="custom-habit">
-          <label for="habit-name">Novo hábito diário</label>
+          <label for="habit-name">Novo hábito</label>
           <input id="habit-name" type="text" maxlength="60" required placeholder="Ex.: Ler 10 páginas">
           <button type="submit">Adicionar hábito</button>
           <p id="habit-feedback" class="field-note" role="status"></p>
         </form>
-        <ul class="chips" id="habit-list"></ul>
+        <p class="field-note">Toque nos dias para escolher quando cada hábito vale. Um hábito só conta para a jornada nos dias marcados.</p>
+        <ul class="habit-rows" id="habit-list"></ul>
       </section>
     </div>
     <section class="card stack" aria-labelledby="backup-title">
@@ -703,10 +723,21 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 <script>
 'use strict';
 
-const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', running: 'Corrida' };
+const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', running: 'Corrida', walking: 'Caminhada', cardio: 'Cardio (esteira, bike, elíptico)' };
+const distanceKinds = ['running', 'walking'];
+const enduranceKinds = ['running', 'walking', 'cardio', 'weekbonus'];
+const isCardioName = name => /^cardio/i.test(name || '');
+const weeklyRunGoal = 10;
+const weeklyRunBonus = 50;
+function activityXp(kind, amount) {
+  if (kind === 'running') return gain(Math.max(1, Math.round(amount * 10)), 'running');
+  if (kind === 'walking') return gain(Math.max(1, Math.round(amount * 5)), 'cardio');
+  if (kind === 'cardio') return gain(Math.max(1, Math.round(amount * 2)), 'cardio');
+  return gain(Math.max(1, Math.round(amount)), 'reps');
+}
 const missions = [
   { kind: 'pushups', goal: 10 },
-  { kind: 'squats', goal: 15 },
+  { kind: 'situps', goal: 50 },
   { kind: 'running', goal: 1 }
 ];
 const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -791,6 +822,7 @@ const state = {
   activeTitle: null,
   appliedSeeds: [],
   habits: [],
+  habitMeta: {},
   journeyStart: localDate(),
   hardMode: false,
   hardModeSince: null,
@@ -806,6 +838,7 @@ function load(data) {
   if (Array.isArray(data.history)) state.history = data.history;
   if (Array.isArray(data.customExercises)) state.customExercises = data.customExercises;
   if (Array.isArray(data.habits)) state.habits = data.habits;
+  state.habitMeta = data.habitMeta && typeof data.habitMeta === 'object' ? data.habitMeta : {};
   if (Array.isArray(data.workouts)) state.workouts = data.workouts.filter(w => w && typeof w.name === 'string' && Array.isArray(w.days) && Array.isArray(w.exercises));
   if (data.runPlan && Array.isArray(data.runPlan.days) && data.runPlan.km > 0) state.runPlan = data.runPlan;
   if (Array.isArray(data.gymExercises)) state.gymExercises = data.gymExercises.filter(g => g && typeof g.name === 'string');
@@ -868,11 +901,11 @@ async function connect() {
 
 /* Rules */
 const isHard = date => state.hardMode && state.hardModeSince && date >= state.hardModeSince;
-const hardGoals = { pushups: 30, squats: 30, running: 4 };
+const hardGoals = { pushups: 30, situps: 50, running: 4 };
 const goalFor = (kind, date) => isHard(date) ? hardGoals[kind] : missions.find(m => m.kind === kind).goal;
 const classes = {
   aura: { name: 'Usuário de Aura', attr: 'Força', color: '#e39a7c', icon: '<path d="M14.5 3.5l6 6-9 9-3-3-3 3-2-2 3-3-3-3z"/>', lore: 'Canaliza a mana no reforço do próprio corpo. Pensa em corpo, instinto e impacto.', perk: '+15% de XP em flexões, agachamentos, abdominais e exercícios próprios.', boost: { reps: .15 } },
-  arsenal: { name: 'Portador do Arsenal', attr: 'Força', color: '#e8c07a', icon: icons.academia, lore: 'Como o Armazenamento de Armas de Alan: cada exercício da academia é uma arma guardada, pronta para ser invocada.', perk: '+20% de XP nos treinos de academia.', boost: { gym: .2 } },
+  arsenal: { name: 'Portador do Arsenal', attr: 'Força', color: '#e6b84f', icon: icons.academia, lore: 'Como o Armazenamento de Armas de Alan: cada exercício da academia é uma arma guardada, pronta para ser invocada.', perk: '+20% de XP nos treinos de academia.', boost: { gym: .2 } },
   cacador: { name: 'Caçador da Zona Morta', attr: 'Resistência', color: '#86acd6', icon: '<circle cx="14" cy="4.5" r="2"/><path d="M7 21l3-6 3 2v4M6 12l3-3 4 1 3 3 3 1M10 15l-1-5"/>', lore: 'Rastreia, corre e sobrevive onde ninguém deveria entrar. Os sentidos nunca descansam.', perk: '+25% de XP em corridas.', boost: { running: .25 } },
   magia: { name: 'Usuário de Magia', attr: 'Disciplina', color: '#c99ad6', icon: '<path d="M12 2l2.4 6.6L21 9l-5.2 4.2L17.6 20 12 16.2 6.4 20l1.8-6.8L3 9l6.6-.4z"/>', lore: 'Pensa em padrões, fórmulas e fluxo. Anos de estudo antes do primeiro feitiço.', perk: 'Cada hábito dá +5 XP e as missões dão +10% de bônus.', habitFlat: 5, boost: { bonus: .1 } },
   inato: { name: 'Despertado Inato', attr: 'Equilíbrio', color: '#93c79a', icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>', lore: 'Nasceu com o poder embutido na própria natureza, antes mesmo de formar o primeiro anel.', perk: '+7% de XP em tudo.', boost: { reps: .07, running: .07, gym: .07, habit: .07, bonus: .07 } }
@@ -891,7 +924,7 @@ const abilities = [
 const ringInfo = [
   { metal: 'Bronze', stage: 'Despertar', color: '#c98a5a', lore: 'O núcleo acabou de se formar. A mana ainda é instável e escassa.' },
   { metal: 'Prata', stage: 'Fundação', color: '#c9ccd6', lore: 'Você já entende o próprio fluxo de mana e consegue repeti-lo.' },
-  { metal: 'Ouro', stage: 'Domínio Inicial', color: '#e8c07a', lore: 'A mana passa a ser moldada com intenção. Você improvisa em combate.' },
+  { metal: 'Ouro', stage: 'Domínio Inicial', color: '#e6b84f', lore: 'A mana passa a ser moldada com intenção. Você improvisa em combate.' },
   { metal: 'Platina', stage: 'Proficiência', color: '#a9d6dc', lore: 'O patamar das forças de elite. O núcleo sustenta esforços prolongados.' },
   { metal: 'Mithril', stage: 'Excelência', color: '#8fd3c0', lore: 'Poucos chegam aqui sem anos de combate real. A mana responde por instinto.' },
   { metal: 'Diamante', stage: 'Ápice Convencional', color: '#bfe3ff', lore: 'O limite que a maioria acredita ser intransponível. Aqui começam os Graus.' }
@@ -924,7 +957,8 @@ const bonusFor = date => gain((isHard(date) ? 40 : 20) + (levelNow() >= 34 ? 10 
 
 function quantity(kind, amount) {
   const n = amount.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-  if (kind === 'running') return `${n} km`;
+  if (distanceKinds.includes(kind)) return `${n} km`;
+  if (kind === 'cardio') return `${n} min`;
   return `${n} ${amount === 1 ? 'repetição' : 'repetições'}`;
 }
 function progressFor(kind, date) {
@@ -932,9 +966,17 @@ function progressFor(kind, date) {
     .reduce((total, e) => total + Math.round(e.amount * 100), 0) / 100;
 }
 const habitDone = (name, date) => state.history.some(e => e.kind === 'habit' && e.habitName === name && e.date === date);
+const weekIdx = date => (parseDate(date).getDay() + 6) % 7;
+const habitDays = name => state.habitMeta[name]?.days || [0, 1, 2, 3, 4, 5, 6];
+function habitDue(name, date) {
+  const meta = state.habitMeta[name];
+  if (meta?.since && date < meta.since) return false;
+  return habitDays(name).includes(weekIdx(date));
+}
+const habitDaysText = name => habitDays(name).length === 7 ? 'Todo dia' : listPt(habitDays(name).map(d => dayShort[d]));
 function dayComplete(date) {
   return missions.every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date))
-    && state.habits.every(name => habitDone(name, date));
+    && state.habits.every(name => !habitDue(name, date) || habitDone(name, date));
 }
 const totalXp = () => Math.max(0, state.history.reduce((sum, e) => sum + e.xp, 0));
 function standing(xp = totalXp()) {
@@ -1060,6 +1102,7 @@ const titles = [
   { id: 'punho', name: 'Corpo Reforçado', desc: 'Faça 1.000 flexões no total.', target: 1000, value: st => st.pushups, icon: icons.strength },
   { id: 'pilar', name: 'Postura de Cavaleiro', desc: 'Faça 1.000 agachamentos no total.', target: 1000, value: st => st.squats, icon: '<path d="M6 21V8l6-5 6 5v13M10 21v-6h4v6"/>' },
   { id: 'nucleo', name: 'Núcleo Firme', desc: 'Faça 1.000 abdominais no total.', target: 1000, value: st => st.situps, icon: '<rect x="7" y="3" width="10" height="18" rx="3"/><path d="M7 9h10M7 15h10"/>' },
+  { id: 'folego', name: 'Fôlego de Aço', desc: 'Corra 100 km no total.', target: 100, value: st => st.km, unit: 'km', icon: icons.run },
   { id: 'andarilho', name: 'Explorador da Zona Morta', desc: 'Corra 50 km no total.', target: 50, value: st => st.km, unit: 'km', icon: icons.run },
   { id: 'forjado', name: 'Mestre do Arsenal', desc: 'Vá à academia em 30 dias diferentes.', target: 30, value: st => st.gymDays.size, icon: icons.academia },
   { id: 'limites', name: 'Além dos Limites', desc: 'Bata 10 recordes de carga. Treinar além dos limites é um dos caminhos para a Ascensão.', target: 10, value: st => st.prs, icon: '<path d="M4 20L20 4M14 4h6v6"/>' },
@@ -1119,8 +1162,11 @@ function renderHome() {
   for (const e of state.history) {
     if (e.kind === 'penalty') continue;
     if (e.kind === 'habit') totals.Disciplina += e.xp;
-    else if (e.kind === 'running') totals.Resistência += e.xp;
-    else totals.Força += e.xp;
+    else if (enduranceKinds.includes(e.kind) || (e.kind === 'gym' && isCardioName(e.gymName))) totals.Resistência += e.xp;
+    else {
+      totals.Força += e.xp;
+      if (e.kind === 'gym') totals.Resistência += Math.round(e.xp * (e.reps >= 15 ? .5 : .25));
+    }
   }
   const top = Math.max(100, ...Object.values(totals));
   get('attributes').replaceChildren(...Object.entries(totals).map(([name, value]) => {
@@ -1146,7 +1192,7 @@ function renderHome() {
       const amount = progressFor(kind, today);
       return { name: activities[kind], detail: `${quantity(kind, Math.min(amount, goal))} de ${quantity(kind, goal)}`, done: amount >= goal };
     }),
-    ...state.habits.map(name => ({ name, detail: 'Hábito diário', done: habitDone(name, today) }))
+    ...state.habits.filter(name => habitDue(name, today)).map(name => ({ name, detail: `Hábito · ${habitDaysText(name)}`, done: habitDone(name, today) }))
   ];
   const doneCount = items.filter(i => i.done).length;
   get('today-pill').textContent = `${doneCount} de ${items.length}`;
@@ -1276,13 +1322,16 @@ function renderMissions() {
   }));
 
   const list = get('habits-today');
-  if (!state.habits.length) {
+  const dueToday = state.habits.filter(name => habitDue(name, today));
+  const offToday = state.habits.filter(name => !habitDue(name, today));
+  get('habits-off').textContent = offToday.length ? `Hoje não precisa: ${listPt(offToday)}.` : '';
+  if (!dueToday.length) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.innerHTML = 'Nenhum hábito ainda. Crie um em <a href="#ajustes" style="color:var(--gold)">Ajustes</a>.';
+    li.textContent = state.habits.length ? 'Nenhum hábito marcado para hoje.' : 'Nenhum hábito ainda. Toque em + Novo hábito para criar.';
     list.replaceChildren(li);
   } else {
-    list.replaceChildren(...state.habits.map(name => {
+    list.replaceChildren(...dueToday.map(name => {
       const li = document.createElement('li');
       const label = document.createElement('label');
       label.className = 'habit';
@@ -1295,6 +1344,12 @@ function renderMissions() {
       check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
       const text = document.createElement('span');
       text.textContent = name;
+      if (habitDays(name).length < 7) {
+        const days = document.createElement('small');
+        days.className = 'muted';
+        days.textContent = ` · ${habitDaysText(name)}`;
+        text.append(days);
+      }
       const xp = document.createElement('small');
       xp.className = 'muted';
       xp.style.marginLeft = 'auto';
@@ -1368,7 +1423,7 @@ function renderHistory() {
       li.className = `entry${e.kind === 'penalty' ? ' penalty' : ''}`;
       const dot = document.createElement('span');
       dot.className = 'dot';
-      dot.innerHTML = svg(icons[e.kind === 'penalty' ? 'penalty' : e.kind === 'habit' ? 'habit' : e.kind === 'running' ? 'run' : 'strength'], 18);
+      dot.innerHTML = svg(icons[e.kind === 'penalty' ? 'penalty' : e.kind === 'habit' ? 'habit' : enduranceKinds.includes(e.kind) ? 'run' : 'strength'], 18);
       const what = document.createElement('div');
       what.className = 'what';
       const strong = document.createElement('strong');
@@ -1382,6 +1437,9 @@ function renderHistory() {
       } else if (e.kind === 'habit') {
         strong.textContent = e.habitName;
         small.textContent = 'Hábito concluído';
+      } else if (e.kind === 'weekbonus') {
+        strong.textContent = 'Meta semanal de corrida';
+        small.textContent = `${quantity('running', e.amount)} corridos na semana`;
       } else {
         strong.textContent = e.exerciseName || activities[e.kind] || 'Atividade';
         small.textContent = `${quantity(e.kind, e.amount)}${e.duration ? ` · ${e.duration} min` : ''}${e.legacyName ? ` · ${e.legacyName}` : ''}`;
@@ -1415,10 +1473,82 @@ function renderSettings() {
     fillKinds();
     render();
   }, 'Remover exercício')));
-  get('habit-list').replaceChildren(...state.habits.map(name => chip(name, () => {
-    save({ habits: state.habits.filter(n => n !== name) });
-    render();
-  }, 'Remover hábito')));
+  get('habit-list').replaceChildren(...state.habits.map(name => {
+    const li = document.createElement('li');
+    li.className = 'habit-row';
+    const top = document.createElement('div');
+    top.className = 'habit-row-top';
+    const label = document.createElement('span');
+    label.textContent = name;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'icon-btn';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', `Remover hábito ${name}`);
+    remove.onclick = () => {
+      const habitMeta = { ...state.habitMeta };
+      delete habitMeta[name];
+      save({ habits: state.habits.filter(n => n !== name), habitMeta });
+      render();
+    };
+    top.append(label, remove);
+    const toggles = dayToggles(habitDays(name), days => {
+      save({ habitMeta: { ...state.habitMeta, [name]: { ...state.habitMeta[name], days } } });
+      render();
+    }, name);
+    li.append(top, toggles);
+    return li;
+  }));
+}
+
+function dayToggles(selected, onChange, name = '') {
+  const box = document.createElement('div');
+  box.className = 'day-toggles';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', name ? `Dias de ${name}` : 'Dias da semana');
+  let days = [...selected];
+  dayShort.forEach((label, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.title = weekdayNames[idx];
+    b.setAttribute('aria-pressed', String(days.includes(idx)));
+    b.onclick = () => {
+      const next = days.includes(idx) ? days.filter(d => d !== idx) : [...days, idx].sort((a, c) => a - c);
+      if (!next.length) return;
+      days = next;
+      b.setAttribute('aria-pressed', String(days.includes(idx)));
+      onChange(days);
+    };
+    box.append(b);
+  });
+  return box;
+}
+
+function addHabit(name, days, fb) {
+  if (!name) { fb.textContent = 'Digite o nome do hábito.'; return false; }
+  if (nameTaken(name, state.habits)) { fb.textContent = 'Esse hábito já existe.'; return false; }
+  const meta = { since: localDate() };
+  if (days && days.length < 7) meta.days = days;
+  save({ habits: [...state.habits, name], habitMeta: { ...state.habitMeta, [name]: meta } });
+  fb.textContent = `${name} foi criado · ${habitDaysText(name)}.`;
+  render();
+  return true;
+}
+
+let quickDays = [0, 1, 2, 3, 4, 5, 6];
+function openHabitQuick() {
+  quickDays = [0, 1, 2, 3, 4, 5, 6];
+  get('habit-quick-days').replaceChildren(...dayToggles(quickDays, d => { quickDays = d; }).children);
+  get('habit-quick-feedback').textContent = '';
+  get('habit-quick').hidden = false;
+  get('habit-new').hidden = true;
+  get('habit-quick-name').focus();
+}
+function closeHabitQuick() {
+  get('habit-quick').hidden = true;
+  get('habit-new').hidden = false;
+  get('habit-quick-name').value = '';
 }
 
 function weekDates() {
@@ -1457,7 +1587,7 @@ function sparkline(points) {
   el.setAttribute('preserveAspectRatio', 'none');
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', `Carga máxima nas últimas ${points.length} sessões: ${points.map(p => p.toLocaleString('pt-BR')).join(', ')} kg`);
-  el.innerHTML = `<path class="area" d="${area}"/><path class="line" d="${line}"/><circle cx="${ex}" cy="${ey}" r="2.2" fill="#f4dcaa" vector-effect="non-scaling-stroke"/>`;
+  el.innerHTML = `<path class="area" d="${area}"/><path class="line" d="${line}"/><circle cx="${ex}" cy="${ey}" r="2.2" fill="#f6dc9a" vector-effect="non-scaling-stroke"/>`;
   return el;
 }
 
@@ -1710,7 +1840,7 @@ let editingPlan = null;
 const dayLetters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const dayShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const listPt = items => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`;
-const loggedOn = (name, date) => state.history.some(e => e.kind === 'gym' && e.gymName === name && e.date === date);
+const loggedOn = (name, date) => state.history.some(e => e.date === date && ((e.kind === 'gym' && e.gymName === name) || (isCardioName(name) && e.kind === 'cardio')));
 
 let viewDay = null;
 
@@ -1852,7 +1982,13 @@ function renderPlans() {
           b.className = 'ghost small';
           b.textContent = 'Registrar';
           b.setAttribute('aria-label', `Registrar ${n}`);
-          b.onclick = () => {
+          b.onclick = isCardioName(n) ? () => {
+            location.hash = 'missoes';
+            kindInput.value = 'cardio';
+            updateForm();
+            amountInput.value = (n.match(/\d+/) || [20])[0];
+            setTimeout(() => { get('registro').scrollIntoView({ behavior: 'smooth', block: 'center' }); amountInput.focus({ preventScroll: true }); }, 60);
+          } : () => {
             get('gym-kind').value = n;
             prefillGym(n);
             get('gym-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1964,13 +2100,28 @@ function renderPlans() {
     meta.className = 'plan-meta';
     const doneDays = Math.min(doneOn.length, run.days.length);
     meta.textContent = `${listPt(run.days.map(d => dayShort[d]))} · ${doneDays} de ${run.days.length} ${run.days.length === 1 ? 'corrida feita' : 'corridas feitas'} nesta semana`;
+    const weekKm = weekRunKm(week);
+    const goalLine = document.createElement('div');
+    goalLine.className = 'stack';
+    goalLine.style.gap = '.35rem';
+    const goalText = document.createElement('p');
+    goalText.className = 'plan-meta';
+    goalText.textContent = weekKm >= weeklyRunGoal
+      ? `Meta semanal batida: ${quantity('running', weekKm)} · +${weeklyRunBonus} XP`
+      : `Meta semanal: ${quantity('running', weekKm)} de ${quantity('running', weeklyRunGoal)} · vale +${weeklyRunBonus} XP de Resistência`;
+    const goalBar = document.createElement('div');
+    goalBar.className = 'bar thin';
+    const goalFill = document.createElement('i');
+    goalBar.append(goalFill);
+    requestAnimationFrame(() => { goalFill.style.width = `${Math.min(weekKm / weeklyRunGoal, 1) * 100}%`; });
+    goalLine.append(goalText, goalBar);
     const ex = document.createElement('ul');
     ex.className = 'plan-ex';
     const li = document.createElement('li');
     li.style.setProperty('--c', 'var(--g-costas)');
     li.textContent = `${quantity('running', run.km)} por dia · registre em Missões`;
     ex.append(li);
-    card.append(top, chips, meta, ex);
+    card.append(top, chips, meta, goalLine, ex);
     return card;
   }
 }
@@ -2199,11 +2350,12 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
 /* Actions */
 function updateForm() {
-  const running = kindInput.value === 'running';
-  get('amount-label').textContent = running ? 'Distância em km' : 'Repetições';
+  const running = distanceKinds.includes(kindInput.value);
+  const minutes = kindInput.value === 'cardio';
+  get('amount-label').textContent = running ? 'Distância em km' : minutes ? 'Tempo em minutos' : 'Repetições';
   amountInput.min = running ? '0.01' : '1';
   amountInput.step = amountInput.min;
-  amountInput.max = running ? '1000' : '10000';
+  amountInput.max = running ? '1000' : minutes ? '1440' : '10000';
   amountInput.inputMode = running ? 'decimal' : 'numeric';
   amountInput.value = '';
   get('duration-field').hidden = !running;
@@ -2239,6 +2391,19 @@ function streakText() {
   return `${s} ${s === 1 ? 'dia seguido' : 'dias seguidos'}`;
 }
 
+function weekRunKm(week = weekDates()) {
+  return state.history.filter(e => e.kind === 'running' && e.date >= week[0] && e.date <= week[6])
+    .reduce((t, e) => t + Math.round(e.amount * 100), 0) / 100;
+}
+function checkWeekRun(kmBefore) {
+  const week = weekDates();
+  const kmAfter = weekRunKm(week);
+  const already = state.history.some(e => e.kind === 'weekbonus' && e.date >= week[0] && e.date <= week[6]);
+  if (already || kmBefore >= weeklyRunGoal || kmAfter < weeklyRunGoal) return;
+  save({ history: [{ kind: 'weekbonus', amount: weeklyRunGoal, date: localDate(), xp: weeklyRunBonus }, ...state.history] });
+  toast('Meta semanal de corrida', `${quantity('running', kmAfter)} nesta semana · +${weeklyRunBonus} XP de Resistência`, 'big');
+}
+
 get('activity').addEventListener('submit', event => {
   event.preventDefault();
   const kind = kindInput.value;
@@ -2251,11 +2416,13 @@ get('activity').addEventListener('submit', event => {
   const progress = progressFor(kind, date);
   const goal = mission ? goalFor(kind, date) : 0;
   const completed = mission && progress < goal && Math.round((progress + amount) * 100) >= goal * 100;
-  const xp = gain(Math.max(1, Math.round(kind === 'running' ? amount * 10 : amount)), kind === 'running' ? 'running' : 'reps') + (completed ? bonusFor(date) : 0);
+  const xp = activityXp(kind, amount) + (completed ? bonusFor(date) : 0);
   const entry = { kind, amount, date, xp };
   if (kind.startsWith('custom:')) entry.exerciseName = kind.slice(7);
   if (!durationInput.disabled && durationInput.value) entry.duration = durationInput.valueAsNumber;
+  const kmBefore = weekRunKm();
   save({ history: [entry, ...state.history] });
+  if (kind === 'running') checkWeekRun(kmBefore);
   floatXp(xp, event.submitter || get('activity'));
   get('feedback').textContent = `Atividade salva. +${xp} XP.`;
   if (completed) toast('Missão concluída', `${activities[kind]} · +${bonusFor(date)} XP de bônus`);
@@ -2286,12 +2453,18 @@ get('custom-habit').addEventListener('submit', event => {
   const input = get('habit-name');
   const name = input.value.trim();
   const fb = get('habit-feedback');
-  if (!name) { fb.textContent = 'Digite o nome do hábito.'; return; }
-  if (nameTaken(name, state.habits)) { fb.textContent = 'Esse hábito já existe.'; return; }
-  save({ habits: [...state.habits, name] });
-  input.value = '';
-  fb.textContent = `${name} foi adicionado aos hábitos de hoje.`;
-  render();
+  if (addHabit(name, null, fb)) input.value = '';
+});
+get('habit-new').onclick = openHabitQuick;
+get('habit-quick-cancel').onclick = closeHabitQuick;
+get('habit-quick').addEventListener('submit', event => {
+  event.preventDefault();
+  const fb = get('habit-quick-feedback');
+  const name = get('habit-quick-name').value.trim();
+  if (addHabit(name, quickDays, fb)) {
+    toast('Hábito criado', `${name} · ${habitDaysText(name)}`);
+    closeHabitQuick();
+  }
 });
 
 get('gym-group').replaceChildren(...Object.entries(groups).map(([k, v]) => new Option(v, k)));
@@ -2365,7 +2538,7 @@ get('hard-toggle').onclick = () => {
     toast('Modo Difícil desativado', 'As metas voltam ao normal a partir de hoje.');
   } else {
     save({ hardMode: true, hardModeSince: addDays(today, 1), settledThrough: today, hardMisses: 0 });
-    toast('Modo Difícil ativado', 'Começa amanhã: 30 flexões, 30 agachamentos e 4 km, com bônus em dobro. Não perca 2 dias seguidos.', 'bad');
+    toast('Modo Difícil ativado', 'Começa amanhã: 30 flexões, 50 abdominais e 4 km, com bônus em dobro. Não perca 2 dias seguidos.', 'bad');
   }
   render();
 };
@@ -2380,10 +2553,13 @@ get('restart-yes').onclick = () => {
   render(true);
 };
 
-const kinds = new Set(['pushups', 'squats', 'situps', 'running', 'habit', 'gym', 'penalty']);
+const kinds = new Set(['pushups', 'squats', 'situps', 'running', 'walking', 'cardio', 'weekbonus', 'habit', 'gym', 'penalty']);
 const entryKey = e => [e.kind, e.date, e.amount, e.gymName || '', e.sets || '', e.reps || '', e.weight || '', e.habitName || '', e.exerciseName || ''].join('|');
 function baseXp(e) {
   if (e.kind === 'running') return Math.max(1, Math.round(e.amount * 10));
+  if (e.kind === 'walking') return Math.max(1, Math.round(e.amount * 5));
+  if (e.kind === 'cardio') return Math.max(1, Math.round(e.amount * 2));
+  if (e.kind === 'weekbonus') return weeklyRunBonus;
   if (e.kind === 'gym') return Math.max(5, Math.round(e.sets * e.reps / 3));
   if (e.kind === 'habit') return 10;
   return Math.max(1, Math.round(e.amount));
@@ -2461,13 +2637,22 @@ const seeds = [
   { id: 'mfit-2026-11-23', title: 'Treinos do MFIT', data: {"history":[{"kind":"gym","gymName":"Pulldown com Corda","group":"costas","sets":4,"reps":10,"weight":45,"date":"2026-11-23"},{"kind":"gym","gymName":"Puxada Alta Articulada","group":"costas","sets":4,"reps":10,"weight":35,"date":"2026-11-23"},{"kind":"gym","gymName":"Puxada Neutra Triângulo","group":"costas","sets":4,"reps":10,"weight":50,"date":"2026-11-23"},{"kind":"gym","gymName":"Remada Curvada Máquina Peg. Pronada","group":"costas","sets":4,"reps":10,"weight":20,"date":"2026-11-23"},{"kind":"gym","gymName":"Remada Row Articulada Supinada","group":"costas","sets":4,"reps":10,"weight":25,"date":"2026-11-23"},{"kind":"gym","gymName":"Rosca Direta Barra W","group":"bracos","sets":4,"reps":10,"weight":20,"date":"2026-11-23"},{"kind":"gym","gymName":"Abdominal Supra com Corda na Polia","group":"core","sets":4,"reps":10,"weight":55,"date":"2026-11-23"},{"kind":"gym","gymName":"Crucifixo Máquina","group":"peito","sets":5,"reps":10,"weight":93,"date":"2026-11-24"},{"kind":"gym","gymName":"Supino Reto Sentado Articulado","group":"peito","sets":4,"reps":10,"weight":25,"date":"2026-11-24"},{"kind":"gym","gymName":"Supino Inclinado Articulado","group":"peito","sets":4,"reps":10,"weight":25,"date":"2026-11-24"},{"kind":"gym","gymName":"Crucifixo Inclinado Articulado","group":"peito","sets":4,"reps":10,"weight":10,"date":"2026-11-24"},{"kind":"gym","gymName":"Elevação Frontal na Polia com Corda","group":"ombros","sets":3,"reps":10,"weight":17.5,"date":"2026-11-24"},{"kind":"gym","gymName":"Elevação Lateral em Pé Máquina","group":"ombros","sets":3,"reps":10,"weight":40,"date":"2026-11-24"},{"kind":"gym","gymName":"Tríceps na Polia com Corda","group":"bracos","sets":4,"reps":10,"weight":50,"date":"2026-11-24"}],"workouts":[{"name":"Segunda — Dorsal + Bíceps + Abd","days":[0],"exercises":["Pulldown com Corda","Puxada Alta Articulada","Puxada Neutra Triângulo","Remada Curvada Máquina Peg. Pronada","Remada Row Articulada Supinada","Rosca Direta Barra W","Abdominal Supra com Corda na Polia"]},{"name":"Terça — Peitoral + Deltoides + Tríceps","days":[1],"exercises":["Crucifixo Máquina","Supino Reto Sentado Articulado","Supino Inclinado Articulado","Crucifixo Inclinado Articulado","Elevação Frontal na Polia com Corda","Elevação Lateral em Pé Máquina","Tríceps na Polia com Corda"]}]} },
   { id: 'pernas-2026-12-01', title: 'Treinos de quarta e quinta', message: 'Fichas de pernas adicionadas para quarta e quinta.', data: {"history": [], "gymExercises": [{"name": "Agachamento no Smith", "group": "pernas", "target": 1}, {"name": "Leg Press 45°", "group": "pernas", "target": 1}, {"name": "Extensora na Máquina", "group": "pernas", "target": 1}, {"name": "Afundo com Halteres", "group": "pernas", "target": 1}, {"name": "Cadeira Adutora", "group": "pernas", "target": 1}, {"name": "Panturrilha em Pé na Máquina", "group": "pernas", "target": 1}, {"name": "Stiff com Barra", "group": "pernas", "target": 1}, {"name": "Mesa Flexora", "group": "pernas", "target": 1}, {"name": "Cadeira Flexora", "group": "pernas", "target": 1}, {"name": "Elevação Pélvica na Máquina", "group": "pernas", "target": 1}, {"name": "Cadeira Abdutora", "group": "pernas", "target": 1}, {"name": "Panturrilha Sentada", "group": "pernas", "target": 1}, {"name": "Abdominal Infra na Paralela", "group": "core", "target": 1}], "workouts": [{"name": "Quarta — Quadríceps + Panturrilha", "days": [2], "exercises": ["Agachamento no Smith", "Leg Press 45°", "Extensora na Máquina", "Afundo com Halteres", "Cadeira Adutora", "Panturrilha em Pé na Máquina"]}, {"name": "Quinta — Posterior + Glúteos + Abd", "days": [3], "exercises": ["Stiff com Barra", "Mesa Flexora", "Cadeira Flexora", "Elevação Pélvica na Máquina", "Cadeira Abdutora", "Panturrilha Sentada", "Abdominal Infra na Paralela"]}]} },
   { id: 'quinta-superior-2026-12-01', title: 'Quinta mudou', message: 'Quinta agora é ombros, braços e abdômen. Quarta virou pernas completo.', removeWorkouts: ['Quarta — Quadríceps + Panturrilha', 'Quinta — Posterior + Glúteos + Abd'], removeExercises: ['Afundo com Halteres', 'Cadeira Adutora', 'Cadeira Flexora', 'Cadeira Abdutora', 'Panturrilha Sentada'], data: {"history": [], "gymExercises": [{"name": "Agachamento no Smith", "group": "pernas", "target": 1}, {"name": "Leg Press 45°", "group": "pernas", "target": 1}, {"name": "Extensora na Máquina", "group": "pernas", "target": 1}, {"name": "Stiff com Barra", "group": "pernas", "target": 1}, {"name": "Mesa Flexora", "group": "pernas", "target": 1}, {"name": "Elevação Pélvica na Máquina", "group": "pernas", "target": 1}, {"name": "Panturrilha em Pé na Máquina", "group": "pernas", "target": 1}, {"name": "Desenvolvimento com Halteres", "group": "ombros", "target": 1}, {"name": "Elevação Lateral com Halteres", "group": "ombros", "target": 1}, {"name": "Crucifixo Inverso na Máquina", "group": "ombros", "target": 1}, {"name": "Rosca Alternada com Halteres", "group": "bracos", "target": 1}, {"name": "Rosca Martelo", "group": "bracos", "target": 1}, {"name": "Tríceps Francês com Halter", "group": "bracos", "target": 1}, {"name": "Abdominal Infra na Paralela", "group": "core", "target": 1}], "workouts": [{"name": "Quarta — Pernas Completo", "days": [2], "exercises": ["Agachamento no Smith", "Leg Press 45°", "Extensora na Máquina", "Stiff com Barra", "Mesa Flexora", "Elevação Pélvica na Máquina", "Panturrilha em Pé na Máquina"]}, {"name": "Quinta — Ombros + Braços + Abd", "days": [3], "exercises": ["Desenvolvimento com Halteres", "Elevação Lateral com Halteres", "Crucifixo Inverso na Máquina", "Rosca Alternada com Halteres", "Rosca Martelo", "Tríceps Francês com Halter", "Abdominal Infra na Paralela"]}]} },
-  { id: 'quinta-cardio-2026-12-01', title: 'Cardio na quinta', message: 'Quinta agora termina com 20 min de esteira ou bike.', removeWorkouts: ['Quinta — Ombros + Braços + Abd'], data: {"history": [], "gymExercises": [{"name": "Cardio 20 min (Esteira ou Bike)", "group": "outros", "target": 1}], "workouts": [{"name": "Quinta — Ombros + Braços + Abd", "days": [3], "exercises": ["Desenvolvimento com Halteres", "Elevação Lateral com Halteres", "Crucifixo Inverso na Máquina", "Rosca Alternada com Halteres", "Rosca Martelo", "Tríceps Francês com Halter", "Abdominal Infra na Paralela", "Cardio 20 min (Esteira ou Bike)"]}]} }
+  { id: 'quinta-cardio-2026-12-01', title: 'Cardio na quinta', message: 'Quinta agora termina com 20 min de esteira ou bike.', removeWorkouts: ['Quinta — Ombros + Braços + Abd'], data: {"history": [], "gymExercises": [{"name": "Cardio 20 min (Esteira ou Bike)", "group": "outros", "target": 1}], "workouts": [{"name": "Quinta — Ombros + Braços + Abd", "days": [3], "exercises": ["Desenvolvimento com Halteres", "Elevação Lateral com Halteres", "Crucifixo Inverso na Máquina", "Rosca Alternada com Halteres", "Rosca Martelo", "Tríceps Francês com Halter", "Abdominal Infra na Paralela", "Cardio 20 min (Esteira ou Bike)"]}]} },
+  { id: 'semana-2026-11-23', title: 'Semana de 23 a 29/11', message: 'Pernas (25), corrida de 5,1 km (26), 30 flexões e 50 abdominais (27), ombros e braços (28) e corrida de 5,07 km (29).', data: {"history": [{"kind": "gym", "gymName": "Agachamento no Smith", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Leg Press 45°", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Extensora na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Stiff com Barra", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Mesa Flexora", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Elevação Pélvica na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Panturrilha em Pé na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "running", "amount": 5.1, "date": "2026-11-26"}, {"kind": "pushups", "amount": 30, "date": "2026-11-27"}, {"kind": "situps", "amount": 50, "date": "2026-11-27"}, {"kind": "gym", "gymName": "Desenvolvimento com Halteres", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Elevação Lateral com Halteres", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Crucifixo Inverso na Máquina", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Rosca Alternada com Halteres", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Rosca Martelo", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Tríceps Francês com Halter", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Abdominal Infra na Paralela", "group": "core", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "running", "amount": 5.07, "date": "2026-11-29"}]} },
+  { id: 'flexoes-abd-2026-11-30', title: 'Flexões e abdominais', message: '30 flexões e 50 abdominais em todos os dias de 23 a 30/11, e a corrida de 5 km do dia 30.', data: {"history": [{"kind": "pushups", "amount": 30, "date": "2026-11-23"}, {"kind": "situps", "amount": 50, "date": "2026-11-23"}, {"kind": "pushups", "amount": 30, "date": "2026-11-24"}, {"kind": "situps", "amount": 50, "date": "2026-11-24"}, {"kind": "pushups", "amount": 30, "date": "2026-11-25"}, {"kind": "situps", "amount": 50, "date": "2026-11-25"}, {"kind": "pushups", "amount": 30, "date": "2026-11-26"}, {"kind": "situps", "amount": 50, "date": "2026-11-26"}, {"kind": "pushups", "amount": 30, "date": "2026-11-28"}, {"kind": "situps", "amount": 50, "date": "2026-11-28"}, {"kind": "pushups", "amount": 30, "date": "2026-11-29"}, {"kind": "situps", "amount": 50, "date": "2026-11-29"}, {"kind": "pushups", "amount": 30, "date": "2026-11-30"}, {"kind": "situps", "amount": 50, "date": "2026-11-30"}, {"kind": "running", "amount": 5, "date": "2026-11-30"}]} },
+  { id: 'estudos-2026-12-01', title: 'Hábito: Estudar', message: 'Estudos de segunda (30/11) e terça (01/12) marcados. Disciplina subiu.', addHabits: ['Estudar'], data: {"history": [{"kind": "habit", "habitName": "Estudar", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Estudar", "date": "2026-12-01", "xp": 15}]} },
+  { id: 'habitos-2026-12-01', title: 'Hábitos novos', message: 'Água, sono, whey e creatina, acordar cedo, deveres de casa e leitura. Estudar vale na segunda e na terça.', addHabits: ["Beber 2 L de água", "Dormir 7 h", "Tomar whey e creatina", "Acordar cedo", "Fazer os deveres de casa", "Ler"], habitMeta: {"Beber 2 L de água": {"since": "2026-12-01"}, "Dormir 7 h": {"since": "2026-12-01"}, "Tomar whey e creatina": {"since": "2026-12-01"}, "Acordar cedo": {"since": "2026-12-01"}, "Fazer os deveres de casa": {"since": "2026-12-01"}, "Ler": {"since": "2026-12-01"}, "Estudar": {"since": "2026-11-30", "days": [0, 1]}}, overrideMeta: true, data: { history: [] } },
+  { id: 'habitos-passados-2026-12-01', title: 'Hábitos marcados', message: 'Whey e creatina, água e deveres de casa marcados de 23/11 a 01/12.', data: {"history": [{"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-23", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-23", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-23", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-26", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-26", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-26", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-27", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-27", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-27", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-28", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-28", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-28", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-29", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-29", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-29", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-12-01", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-12-01", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-12-01", "xp": 15}]} },
+  { id: 'ler-2026-11-28', title: 'Leitura marcada', message: 'Ler marcado na terça (24/11), quarta (25/11) e sábado (28/11).', data: {"history": [{"kind": "habit", "habitName": "Ler", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Ler", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Ler", "date": "2026-11-28", "xp": 15}]} },
+  { id: 'meta-km-2026-11-29', title: 'Meta semanal de corrida', message: 'Semana de 23 a 29/11: 10,17 km corridos · +50 XP de Resistência.', data: {"history": [{"kind": "weekbonus", "amount": 10, "date": "2026-11-29", "xp": 50}]} }
 ];
 function applySeeds() {
   const applied = Array.isArray(state.appliedSeeds) ? state.appliedSeeds : [];
   for (const seed of seeds) {
     if (applied.includes(seed.id)) continue;
     const before = standing();
+    if (seed.addHabits) state.habits = [...state.habits, ...seed.addHabits.filter(n => !nameTaken(n, state.habits))];
+    if (seed.habitMeta) state.habitMeta = { ...seed.habitMeta, ...state.habitMeta, ...(seed.overrideMeta ? seed.habitMeta : {}) };
     if (seed.removeWorkouts) state.workouts = state.workouts.filter(w => !seed.removeWorkouts.includes(w.name));
     if (seed.removeExercises) {
       const inPlans = new Set([...state.workouts, ...seed.data.workouts].flatMap(w => w.exercises));
@@ -2476,7 +2661,7 @@ function applySeeds() {
     }
     const r = mergeRecords(seed.data, { appliedSeeds: [...applied, seed.id] });
     applied.push(seed.id);
-    if (r && (r.added || r.plans)) {
+    if (r && (r.added || r.plans || seed.addHabits)) {
       toast(seed.title, seed.message || `${r.added} ${r.added === 1 ? 'registro adicionado' : 'registros adicionados'} à academia de segunda e terça.`, 'big');
       celebrate(before);
     }
