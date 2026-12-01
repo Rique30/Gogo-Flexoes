@@ -469,6 +469,15 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .account-medal .medal-img { width: 52px; }
 @media (max-width: 420px) { .medal-card { grid-template-columns: 84px minmax(0, 1fr); padding: .9rem; } .medal-card .medal-img { width: 84px; } }
 
+/* Apple Health box */
+.apple-box { display: grid; gap: .55rem; margin-top: .4rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.apple-box h3 { font-size: 1rem; }
+.copy-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+.copy-row input { font-size: .8rem; font-family: ui-monospace, Menlo, monospace; }
+.apple-steps { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: .86rem; color: var(--muted); }
+.apple-steps strong { color: var(--text); }
+.apple-box code { font-size: .8em; color: var(--gold); }
+
 /* Login */
 body.locked { overflow: hidden; }
 .login { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(120% 80% at 50% 0%, #4f1016, var(--bg) 70%); overflow-y: auto; }
@@ -802,6 +811,29 @@ body.locked { overflow: hidden; }
         <button type="button" class="ghost" id="account-logout">Sair da conta</button>
       </div>
       <p id="account-status" class="field-note" role="status"></p>
+      <div class="apple-box">
+        <h3>Apple Saúde / Fitness</h3>
+        <p class="muted">Um Atalho do iPhone lê as calorias ativas do dia no app Saúde (que recebe os dados do Fitness e do Apple Watch) e envia para cá sozinho.</p>
+        <button type="button" class="ghost" id="apple-key-btn" style="justify-self:start">Gerar código de envio</button>
+        <div id="apple-setup" class="stack" hidden>
+          <label for="apple-url">Endereço (URL)</label>
+          <div class="copy-row"><input id="apple-url" readonly><button type="button" class="ghost small" data-copy="apple-url">Copiar</button></div>
+          <label for="apple-key">Código de envio (cabeçalho <code>x-key</code>)</label>
+          <div class="copy-row"><input id="apple-key" readonly><button type="button" class="ghost small" data-copy="apple-key">Copiar</button></div>
+          <p class="field-note">Guarde esse código: ele só aparece agora. Gerar outro desativa o anterior.</p>
+          <ol class="apple-steps">
+            <li>Abra o app <strong>Atalhos</strong> e toque em <strong>+</strong> para criar um atalho.</li>
+            <li>Adicione <strong>Encontrar Amostras de Saúde</strong>: Tipo <em>Energia Ativa</em>, Data de Início <em>é hoje</em>.</li>
+            <li>Adicione <strong>Calcular Estatísticas</strong> → <em>Soma</em> das amostras.</li>
+            <li>Adicione <strong>Formatar Data</strong>: Data Atual, formato personalizado <code>yyyy-MM-dd</code>.</li>
+            <li>Adicione <strong>Obter Conteúdo do URL</strong> com o endereço acima. Em Mostrar Mais: Método <em>POST</em>; Cabeçalho <code>x-key</code> = o código acima; Corpo <em>JSON</em> com <code>kcal</code> (Número) = Soma e <code>date</code> (Texto) = Data Formatada.</li>
+            <li>Rode o atalho uma vez e permita o acesso ao Saúde.</li>
+            <li>Em <strong>Automação</strong>, crie <em>Hora do Dia</em> (por exemplo 22:00), <em>Executar Imediatamente</em>, e escolha esse atalho.</li>
+          </ol>
+          <p class="field-note">Se o atalho rodar mais de uma vez no mesmo dia, o valor é atualizado. Com o Apple Saúde ligado, o app para de perguntar as calorias ao terminar a ficha e usa o total do Saúde.</p>
+        </div>
+        <p id="apple-status" class="field-note" role="status"></p>
+      </div>
     </section>
     <section class="card stack" aria-labelledby="backup-title">
       <h3 id="backup-title">Backup</h3>
@@ -1052,6 +1084,15 @@ function mergeState(server) {
   const local = JSON.parse(JSON.stringify(state));
   const merged = { ...server, ...local };
   merged.history = unionBy(local.history, server.history, entryId).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  const serverApple = new Map((server.history || []).filter(e => e.kind === 'calories' && e.source === 'apple').map(e => [e.date, entryId(e)]));
+  const seenApple = new Set();
+  merged.history = merged.history.filter(e => {
+    if (!(e.kind === 'calories' && e.source === 'apple')) return true;
+    if (serverApple.has(e.date)) return entryId(e) === serverApple.get(e.date);
+    if (seenApple.has(e.date)) return false;
+    seenApple.add(e.date);
+    return true;
+  });
   merged.habits = unionBy(local.habits, server.habits, x => x);
   merged.habitMeta = { ...(server.habitMeta || {}), ...(local.habitMeta || {}) };
   merged.workouts = unionBy(local.workouts, server.workouts, w => w.name);
@@ -1792,7 +1833,7 @@ function renderHistory() {
         strong.textContent = e.habitName;
         small.textContent = 'Hábito concluído';
       } else if (e.kind === 'calories') {
-        strong.textContent = 'Calorias gastas';
+        strong.textContent = e.source === 'apple' ? 'Calorias gastas (Apple Saúde)' : 'Calorias gastas';
         small.textContent = quantity('calories', e.amount);
       } else if (e.kind === 'weekbonus') {
         strong.textContent = 'Meta semanal de corrida';
@@ -1852,7 +1893,15 @@ function releasePlanXp(date) {
   if (total) save({ history: [...state.history] });
   return total;
 }
+// Calories of a day: the Apple Health total when the Shortcut sent one, otherwise what was typed.
+function caloriesOn(date) {
+  const day = state.history.filter(e => e.kind === 'calories' && e.date === date);
+  const apple = day.filter(e => e.source === 'apple');
+  return (apple.length ? apple : day).reduce((t, e) => t + e.amount, 0);
+}
+const appleConnected = () => state.history.some(e => e.kind === 'calories' && e.source === 'apple' && daysBetween(e.date, localDate()) <= 7);
 function askCalories(planName) {
+  if (appleConnected()) return;
   const dlg = get('kcal-ask');
   get('kcal-ask-plan').textContent = planName;
   get('kcal-ask-input').value = '';
@@ -2059,7 +2108,7 @@ function renderGym() {
   const inWeek = state.history.filter(e => e.kind === 'gym' && e.date >= week[0] && e.date <= week[6]);
   const gymDays = new Set(inWeek.map(e => e.date));
   const sets = inWeek.reduce((t, e) => t + e.sets, 0);
-  const weekKcal = state.history.filter(e => e.kind === 'calories' && e.date >= week[0] && e.date <= week[6]).reduce((t, e) => t + e.amount, 0);
+  const weekKcal = week.reduce((t, d) => t + caloriesOn(d), 0);
   const met = state.gymExercises.filter(g => new Set(inWeek.filter(e => e.gymName === g.name).map(e => e.date)).size >= g.target).length;
   get('gym-week-range').textContent = `Semana de ${br(week[0]).slice(0, 5)} a ${br(week[6]).slice(0, 5)}`;
 
@@ -3206,6 +3255,28 @@ get('login-form').addEventListener('submit', async event => {
   }
   button.disabled = false;
 });
+get('apple-key-btn').onclick = async () => {
+  const st = get('apple-status');
+  st.textContent = 'Gerando código…';
+  try {
+    const { key } = await api('api/auth', 'POST', { action: 'import-key' });
+    get('apple-url').value = new URL('api/calorias', location.href).href;
+    get('apple-key').value = key;
+    get('apple-setup').hidden = false;
+    get('apple-key-btn').textContent = 'Gerar outro código';
+    st.textContent = '';
+  } catch (error) {
+    st.textContent = error.status === 401 ? 'Entre na sua conta de novo.' : 'Não foi possível gerar o código agora.';
+  }
+};
+for (const b of document.querySelectorAll('[data-copy]')) {
+  b.onclick = async () => {
+    const input = get(b.dataset.copy);
+    try { await navigator.clipboard.writeText(input.value); b.textContent = 'Copiado'; }
+    catch { input.select(); b.textContent = 'Selecionado'; }
+    setTimeout(() => { b.textContent = 'Copiar'; }, 1500);
+  };
+}
 get('account-sync').onclick = () => { persist(); get('account-status').textContent = 'Salvando…'; setTimeout(() => { get('account-status').textContent = get('sync').textContent; }, 1500); };
 get('account-logout').onclick = async () => {
   clearTimeout(pendingWrite);
