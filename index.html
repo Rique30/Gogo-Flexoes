@@ -849,6 +849,16 @@ body.locked { overflow: hidden; }
   <a class="btn" id="howto-video" target="_blank" rel="noopener">Ver vídeos no YouTube</a>
   <p class="howto-credit">Fotos: Free Exercise DB (domínio público)</p>
 </dialog>
+<dialog class="howto" id="kcal-ask" aria-labelledby="kcal-ask-title">
+  <form method="dialog" id="kcal-ask-form" class="stack">
+    <div class="howto-head"><h3 id="kcal-ask-title">Treino completo!</h3><button type="button" class="icon-btn" id="kcal-ask-close" aria-label="Fechar">×</button></div>
+    <p class="muted"><strong id="kcal-ask-plan"></strong><br>Quantas calorias você gastou? Veja no seu app de atividade (por exemplo, no Fitness do Apple Watch).</p>
+    <label for="kcal-ask-input">Calorias (kcal)</label>
+    <input id="kcal-ask-input" type="number" min="1" max="20000" step="1" inputmode="numeric" placeholder="Ex.: 380">
+    <p id="kcal-ask-feedback" class="field-note" role="status"></p>
+    <div class="row-btns" style="display:flex;flex-wrap:wrap;gap:.5rem"><button type="submit" value="save">Salvar calorias</button><button type="button" class="ghost" id="kcal-ask-skip">Agora não</button></div>
+  </form>
+</dialog>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="undo-bar" id="undo-bar" role="status" hidden><span id="undo-text">Registro apagado</span><button type="button" class="small" id="undo-btn">Desfazer</button></div>
 
@@ -1836,10 +1846,19 @@ function releasePlanXp(date) {
     if (planXp) {
       total += planXp;
       toast('Treino completo', `${w.name} · +${planXp} XP liberados`, 'big');
+      if (date === localDate()) setTimeout(() => askCalories(w.name), 900);
     }
   }
   if (total) save({ history: [...state.history] });
   return total;
+}
+function askCalories(planName) {
+  const dlg = get('kcal-ask');
+  get('kcal-ask-plan').textContent = planName;
+  get('kcal-ask-input').value = '';
+  get('kcal-ask-feedback').textContent = '';
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  setTimeout(() => get('kcal-ask-input').focus(), 50);
 }
 const pendingPlanXp = (w, date) => state.history
   .filter(e => e.kind === 'gym' && e.date === date && e.pendingXp && w.exercises.includes(e.gymName))
@@ -3199,6 +3218,17 @@ get('account-logout').onclick = async () => {
 };
 
 get('howto-close').onclick = () => get('howto').close();
+get('kcal-ask-close').onclick = () => get('kcal-ask').close();
+get('kcal-ask-skip').onclick = () => get('kcal-ask').close();
+get('kcal-ask-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const amount = Math.round(get('kcal-ask-input').valueAsNumber);
+  if (!(amount > 0)) { get('kcal-ask-feedback').textContent = 'Digite as calorias, ou toque em Agora não.'; return; }
+  save({ history: [{ kind: 'calories', amount, date: localDate(), xp: 0 }, ...state.history] });
+  get('kcal-ask').close();
+  toast('Calorias salvas', `${quantity('calories', amount)} no treino de hoje.`);
+  render();
+});
 get('howto').addEventListener('close', () => clearInterval(howToTimer));
 get('howto').addEventListener('click', event => { if (event.target === get('howto')) get('howto').close(); });
 
