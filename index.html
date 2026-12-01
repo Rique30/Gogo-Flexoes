@@ -253,6 +253,9 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .kpi { padding: .8rem .9rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); min-width: 0; }
 .kpi dt { font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .kpi dd { margin: .15rem 0 0; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.kpi-action { cursor: pointer; border-color: color-mix(in srgb, var(--ember) 45%, transparent); }
+.kpi-action:hover { border-color: var(--ember); }
+.kpi-hint { display: block; font-size: .68rem; color: var(--muted); margin-top: .1rem; }
 .kpi dd small { font-size: .8rem; color: var(--muted); font-weight: 700; margin-left: .15rem; }
 .chart { display: grid; grid-template-rows: 1fr auto; gap: .4rem; min-height: 150px; }
 .chart-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 2px; background: repeating-linear-gradient(to top, transparent 0 32px, rgba(255,255,255,.04) 32px 33px); }
@@ -852,13 +855,14 @@ body.locked { overflow: hidden; }
 <script>
 'use strict';
 
-const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', running: 'Corrida', walking: 'Caminhada', cardio: 'Cardio (esteira, bike, elíptico)' };
+const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', running: 'Corrida', walking: 'Caminhada', cardio: 'Cardio (esteira, bike, elíptico)', calories: 'Calorias gastas (do seu app de atividade)' };
 const distanceKinds = ['running', 'walking'];
 const enduranceKinds = ['running', 'walking', 'cardio', 'weekbonus'];
 const isCardioName = name => /^cardio/i.test(name || '');
 const weeklyRunGoal = 10;
 const weeklyRunBonus = 50;
 function activityXp(kind, amount) {
+  if (kind === 'calories') return 0;
   if (kind === 'running') return gain(Math.max(1, Math.round(amount * 10)), 'running');
   if (kind === 'walking') return gain(Math.max(1, Math.round(amount * 5)), 'cardio');
   if (kind === 'cardio') return gain(Math.max(1, Math.round(amount * 2)), 'cardio');
@@ -1294,6 +1298,7 @@ function quantity(kind, amount) {
   const n = amount.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   if (distanceKinds.includes(kind)) return `${n} km`;
   if (kind === 'cardio') return `${n} min`;
+  if (kind === 'calories') return `${n} kcal`;
   return `${n} ${amount === 1 ? 'repetição' : 'repetições'}`;
 }
 function progressFor(kind, date) {
@@ -1400,7 +1405,7 @@ function gameStats() {
   const st = { count: 0, pushups: 0, squats: 0, situps: 0, km: 0, habits: 0, gymDays: new Set(), prs: 0 };
   const dates = new Set();
   for (const e of state.history) {
-    if (e.kind === 'penalty') continue;
+    if (e.kind === 'penalty' || e.kind === 'calories') continue;
     st.count += 1;
     if (e.kind === 'pushups') st.pushups += e.amount;
     if (e.kind === 'squats') st.squats += e.amount;
@@ -1497,7 +1502,7 @@ function renderHome() {
 
   const totals = { Força: 0, Resistência: 0, Disciplina: 0 };
   for (const e of state.history) {
-    if (e.kind === 'penalty') continue;
+    if (e.kind === 'penalty' || e.kind === 'calories') continue;
     if (e.kind === 'habit') totals.Disciplina += e.xp;
     else if (enduranceKinds.includes(e.kind) || (e.kind === 'gym' && isCardioName(e.gymName))) totals.Resistência += e.xp;
     else {
@@ -1556,7 +1561,7 @@ function renderHome() {
   monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
   const start = localDate(monday);
   const days = new Set(state.history
-    .filter(e => e.kind !== 'habit' && e.kind !== 'penalty' && e.date >= start && e.date <= end)
+    .filter(e => e.kind !== 'habit' && e.kind !== 'penalty' && e.kind !== 'calories' && e.date >= start && e.date <= end)
     .map(e => e.date)).size;
   get('weekly-summary').textContent = `${days} de ${weeklyGoal} dias de treino nesta semana (segunda a domingo).`;
   get('week-pill').textContent = `${Math.min(days, weeklyGoal)} de ${weeklyGoal}`;
@@ -1776,6 +1781,9 @@ function renderHistory() {
       } else if (e.kind === 'habit') {
         strong.textContent = e.habitName;
         small.textContent = 'Hábito concluído';
+      } else if (e.kind === 'calories') {
+        strong.textContent = 'Calorias gastas';
+        small.textContent = quantity('calories', e.amount);
       } else if (e.kind === 'weekbonus') {
         strong.textContent = 'Meta semanal de corrida';
         small.textContent = `${quantity('running', e.amount)} corridos na semana`;
@@ -1786,7 +1794,7 @@ function renderHistory() {
       what.append(strong, small);
       const tag = document.createElement('span');
       tag.className = 'xp-tag';
-      tag.textContent = e.legacyName ? '' : e.pendingXp ? `+${e.pendingXp} XP ao terminar` : `${e.xp > 0 ? '+' : ''}${e.xp} XP`;
+      tag.textContent = e.legacyName || e.kind === 'calories' ? '' : e.pendingXp ? `+${e.pendingXp} XP ao terminar` : `${e.xp > 0 ? '+' : ''}${e.xp} XP`;
       if (e.pendingXp) tag.classList.add('pending');
       const del = document.createElement('button');
       del.type = 'button';
@@ -2032,16 +2040,14 @@ function renderGym() {
   const inWeek = state.history.filter(e => e.kind === 'gym' && e.date >= week[0] && e.date <= week[6]);
   const gymDays = new Set(inWeek.map(e => e.date));
   const sets = inWeek.reduce((t, e) => t + e.sets, 0);
-  const knownNames = new Set(state.gymExercises.map(g => g.name));
-  const planList = state.workouts.map(w => w.exercises.filter(n => knownNames.has(n) || isCardioName(n))).filter(ex => ex.length);
-  const plansDone = planList.filter(ex => week.some(d => ex.every(n => loggedOn(n, d)))).length;
+  const weekKcal = state.history.filter(e => e.kind === 'calories' && e.date >= week[0] && e.date <= week[6]).reduce((t, e) => t + e.amount, 0);
   const met = state.gymExercises.filter(g => new Set(inWeek.filter(e => e.gymName === g.name).map(e => e.date)).size >= g.target).length;
   get('gym-week-range').textContent = `Semana de ${br(week[0]).slice(0, 5)} a ${br(week[6]).slice(0, 5)}`;
 
   get('gym-kpis').replaceChildren(...[
     ['Idas à academia', gymDays.size, gymDays.size === 1 ? 'dia' : 'dias'],
     ['Séries', sets, ''],
-    ['Fichas completas', `${plansDone}/${planList.length}`, ''],
+    ['Calorias', fmt(weekKcal), 'kcal'],
     ['Metas batidas', `${met}/${state.gymExercises.length}`, '']
   ].map(([name, value, unit]) => {
     const wrap = document.createElement('div');
@@ -2051,6 +2057,25 @@ function renderGym() {
     const dd = document.createElement('dd');
     dd.textContent = value;
     if (unit) { const u = document.createElement('small'); u.textContent = unit; dd.append(u); }
+    if (name === 'Calorias') {
+      wrap.classList.add('kpi-action');
+      wrap.tabIndex = 0;
+      wrap.setAttribute('role', 'button');
+      wrap.setAttribute('aria-label', `Calorias da semana: ${value} kcal. Toque para registrar as calorias de hoje`);
+      const go = () => {
+        location.hash = 'missoes';
+        kindInput.value = 'calories';
+        updateForm();
+        setTimeout(() => { get('registro').scrollIntoView({ behavior: 'smooth', block: 'center' }); amountInput.focus({ preventScroll: true }); }, 60);
+      };
+      wrap.onclick = go;
+      wrap.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); go(); } };
+      const hint = document.createElement('small');
+      hint.className = 'kpi-hint';
+      hint.textContent = 'Toque para registrar';
+      wrap.append(dt, dd, hint);
+      return wrap;
+    }
     wrap.append(dt, dd);
     return wrap;
   }));
@@ -2807,10 +2832,11 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 function updateForm() {
   const running = distanceKinds.includes(kindInput.value);
   const minutes = kindInput.value === 'cardio';
-  get('amount-label').textContent = running ? 'Distância em km' : minutes ? 'Tempo em minutos' : 'Repetições';
+  const kcal = kindInput.value === 'calories';
+  get('amount-label').textContent = running ? 'Distância em km' : minutes ? 'Tempo em minutos' : kcal ? 'Calorias (kcal), como mostra o seu app' : 'Repetições';
   amountInput.min = running ? '0.01' : '1';
   amountInput.step = amountInput.min;
-  amountInput.max = running ? '1000' : minutes ? '1440' : '10000';
+  amountInput.max = running ? '1000' : minutes ? '1440' : kcal ? '20000' : '10000';
   amountInput.inputMode = running ? 'decimal' : 'numeric';
   amountInput.value = '';
   get('duration-field').hidden = !running;
@@ -2880,7 +2906,7 @@ get('activity').addEventListener('submit', event => {
   if (kind === 'running') checkWeekRun(kmBefore);
   if (kind === 'cardio') releasePlanXp(date);
   floatXp(xp, event.submitter || get('activity'));
-  get('feedback').textContent = `Atividade salva. +${xp} XP.`;
+  get('feedback').textContent = kind === 'calories' ? `${quantity('calories', amount)} salvas.` : `Atividade salva. +${xp} XP.`;
   if (completed) toast('Missão concluída', `${activities[kind]} · +${bonusFor(date)} XP de bônus`);
   if (!wasComplete && dayComplete(date)) toast('Dia completo', `Mais um dia da jornada conquistado. ${streakText()}.`, 'big');
   celebrate(before);
@@ -3015,13 +3041,14 @@ get('restart-yes').onclick = () => {
   render(true);
 };
 
-const kinds = new Set(['pushups', 'squats', 'situps', 'running', 'walking', 'cardio', 'weekbonus', 'habit', 'gym', 'penalty']);
+const kinds = new Set(['pushups', 'squats', 'situps', 'running', 'walking', 'cardio', 'calories', 'weekbonus', 'habit', 'gym', 'penalty']);
 const entryKey = e => [e.kind, e.date, e.amount, e.gymName || '', e.sets || '', e.reps || '', e.weight || '', e.habitName || '', e.exerciseName || ''].join('|');
 function baseXp(e) {
   if (e.kind === 'running') return Math.max(1, Math.round(e.amount * 10));
   if (e.kind === 'walking') return Math.max(1, Math.round(e.amount * 5));
   if (e.kind === 'cardio') return Math.max(1, Math.round(e.amount * 2));
   if (e.kind === 'weekbonus') return weeklyRunBonus;
+  if (e.kind === 'calories') return 0;
   if (e.kind === 'gym') return Math.max(5, Math.round(e.sets * e.reps / 3));
   if (e.kind === 'habit') return 10;
   return Math.max(1, Math.round(e.amount));
