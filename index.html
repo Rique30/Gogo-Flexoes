@@ -6,6 +6,12 @@
 <title>Sombras do Destino</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0a0606">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sombras">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -57,9 +63,10 @@ p { margin: 0; }
 .top { box-shadow: 0 1px 0 rgba(224, 51, 60, .35); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 1.25rem; min-height: 64px; }
 .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--text); margin-right: auto; }
-.brand svg { flex: none; }
+.brand svg, .brand-logo { flex: none; }
+.brand-logo { border-radius: 9px; box-shadow: 0 0 12px rgba(224, 51, 60, .35); }
 .brand b { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: .08em; white-space: nowrap; }
-@media (max-width: 400px) { .brand b { font-size: .88rem; letter-spacing: .04em; } .brand svg { width: 28px; height: 28px; } }
+@media (max-width: 400px) { .brand b { font-size: .88rem; letter-spacing: .04em; } .brand svg, .brand-logo { width: 28px; height: 28px; } }
 .brand b span { color: var(--gold); }
 .sync { display: block; font-size: .7rem; color: var(--muted); letter-spacing: .02em; }
 .tabs { display: flex; gap: .25rem; }
@@ -429,7 +436,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#inicio" aria-label="Sombras do Destino, início">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="none" stroke="#e6b84f" stroke-width="2.5"/><circle cx="17" cy="17" r="8.5" fill="none" stroke="#e6b84f" stroke-opacity=".45" stroke-width="2"/><circle cx="17" cy="3" r="2.6" fill="#e6b84f"/></svg>
+      <img class="brand-logo" src="icons/logo-96.png" width="34" height="34" alt="">
       <span><b>SOMBRAS <span>DO DESTINO</span></b><span id="sync" class="sync">Salvando neste navegador</span></span>
     </a>
     <nav class="tabs" aria-label="Seções" data-nav></nav>
