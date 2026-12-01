@@ -344,8 +344,10 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .plan-steps li.done .check { background: var(--gold); border-color: var(--gold); }
 .plan-steps li.done .check svg { stroke-dashoffset: 0; }
 .plan-steps li.done .step-name { color: var(--muted); text-decoration: line-through; }
-.plan-steps .step-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.plan-steps .step-text { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.plan-steps .step-name { min-width: 0; font-weight: 700; overflow-wrap: break-word; line-height: 1.3; }
 .plan-steps small { color: var(--muted); font-size: .78rem; }
+.plan-steps li > button:last-child { flex: none; }
 .plans { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .plan { display: grid; gap: .7rem; padding: 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); animation: enter .4s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .plan.is-today { border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
@@ -419,6 +421,26 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .entry-del.confirm { background: var(--ember); color: #fff3e6; font-size: .75rem; }
 .undo-bar { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: .8rem; padding: .55rem .6rem .55rem 1rem; border-radius: 12px; background: #1e1010; border: 1px solid var(--gold); box-shadow: 0 18px 40px -18px #000; font-weight: 700; width: max-content; max-width: calc(100vw - 32px); }
 @media (min-width: 761px) { .undo-bar { bottom: 24px; } }
+
+/* Exercise photos */
+.ex-thumb { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 9px; overflow: hidden; background: #fff; border: 1px solid var(--line-strong); }
+.ex-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex-thumb.small-thumb { width: 36px; height: 36px; border-radius: 8px; }
+.mission-top strong.with-thumb { display: inline-flex; align-items: center; gap: .55rem; }
+.howto { width: min(calc(100vw - 32px), 440px); padding: 1rem; border-radius: calc(var(--radius) + 4px); background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); box-shadow: 0 30px 80px -20px #000; }
+.howto::backdrop { background: rgba(5, 2, 2, .75); }
+.howto[open] { display: grid; gap: .75rem; animation: enter .3s var(--ease); }
+.howto-head { display: flex; align-items: start; justify-content: space-between; gap: .5rem; }
+.howto-head h3 { font-family: var(--font-display); font-size: 1.15rem; overflow-wrap: anywhere; }
+.howto-frames { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #fff; }
+.howto-frames img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s ease; }
+.howto-frames #howto-b { opacity: 0; }
+.howto-frames.end #howto-b { opacity: 1; }
+.howto-tag { position: absolute; left: .5rem; bottom: .5rem; padding: .15rem .55rem; border-radius: 99px; font-size: .72rem; font-weight: 800; background: rgba(10, 6, 6, .8); color: var(--gold); transition: opacity .35s; }
+.howto-tag.finish, .howto-frames.end .howto-tag.start { opacity: 0; }
+.howto-frames.end .howto-tag.finish { opacity: 1; }
+.howto .btn { justify-self: start; }
+.howto-credit { font-size: .7rem; color: var(--muted); }
 
 /* Medals */
 .medal-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem 1.2rem; border-radius: var(--radius); background: linear-gradient(120deg, color-mix(in srgb, var(--medal, var(--gold)) 16%, var(--surface)), var(--surface) 65%); border: 1px solid color-mix(in srgb, var(--medal, var(--gold)) 45%, transparent); }
@@ -813,6 +835,17 @@ body.locked { overflow: hidden; }
     <p class="field-note" id="login-feedback" role="status"></p>
   </form>
 </div>
+<dialog class="howto" id="howto" aria-labelledby="howto-title">
+  <div class="howto-head"><h3 id="howto-title">Como fazer</h3><button type="button" class="icon-btn" id="howto-close" aria-label="Fechar">×</button></div>
+  <div class="howto-frames" id="howto-frames">
+    <img id="howto-a" alt="Início do movimento">
+    <img id="howto-b" alt="Fim do movimento">
+    <span class="howto-tag start">Início</span><span class="howto-tag finish">Fim</span>
+  </div>
+  <p class="field-note">As fotos mostram o movimento parecido; a máquina da sua academia pode ser um pouco diferente.</p>
+  <a class="btn" id="howto-video" target="_blank" rel="noopener">Ver vídeos no YouTube</a>
+  <p class="howto-credit">Fotos: Free Exercise DB (domínio público)</p>
+</dialog>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="undo-bar" id="undo-bar" role="status" hidden><span id="undo-text">Registro apagado</span><button type="button" class="small" id="undo-btn">Desfazer</button></div>
 
@@ -1589,6 +1622,8 @@ function renderMissions() {
     top.className = 'mission-top';
     const title = document.createElement('strong');
     title.textContent = activities[kind];
+    const missionThumb = photoThumb(`__${kind}`, activities[kind]);
+    if (missionThumb) { missionThumb.classList.add('small-thumb'); title.prepend(missionThumb); title.classList.add('with-thumb'); }
     const pill = document.createElement('span');
     pill.className = `pill${done ? ' done' : isHard(today) ? ' hard' : ''}`;
     pill.textContent = done ? `Concluída · +${bonusFor(today)} XP` : `+${bonusFor(today)} XP de bônus`;
@@ -1916,6 +1951,43 @@ function weekDates() {
   const start = localDate(monday);
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
+/* Exercise photos: Free Exercise DB (public domain, github.com/yuhonas/free-exercise-db). */
+const exercisePhotos = {"Pulldown com Corda": "Rope_Straight-Arm_Pulldown", "Puxada Alta Articulada": "Wide-Grip_Lat_Pulldown", "Puxada Neutra Triângulo": "V-Bar_Pulldown", "Remada Curvada Máquina Peg. Pronada": "Leverage_Iso_Row", "Remada Row Articulada Supinada": "Seated_Cable_Rows", "Rosca Direta Barra W": "EZ-Bar_Curl", "Abdominal Supra com Corda na Polia": "Cable_Crunch", "Crucifixo Máquina": "Butterfly", "Supino Reto Sentado Articulado": "Leverage_Chest_Press", "Supino Inclinado Articulado": "Leverage_Incline_Chest_Press", "Crucifixo Inclinado Articulado": "Incline_Dumbbell_Flyes", "Elevação Frontal na Polia com Corda": "Front_Cable_Raise", "Elevação Lateral em Pé Máquina": "Cable_Seated_Lateral_Raise", "Tríceps na Polia com Corda": "Triceps_Pushdown_-_Rope_Attachment", "Agachamento no Smith": "Smith_Machine_Squat", "Leg Press 45°": "Leg_Press", "Extensora na Máquina": "Leg_Extensions", "Stiff com Barra": "Stiff-Legged_Barbell_Deadlift", "Mesa Flexora": "Lying_Leg_Curls", "Elevação Pélvica na Máquina": "Barbell_Hip_Thrust", "Panturrilha em Pé na Máquina": "Standing_Calf_Raises", "Desenvolvimento com Halteres": "Dumbbell_Shoulder_Press", "Elevação Lateral com Halteres": "Side_Lateral_Raise", "Crucifixo Inverso na Máquina": "Reverse_Machine_Flyes", "Rosca Alternada com Halteres": "Dumbbell_Alternate_Bicep_Curl", "Rosca Martelo": "Hammer_Curls", "Tríceps Francês com Halter": "Standing_Dumbbell_Triceps_Extension", "Abdominal Infra na Paralela": "Knee_Hip_Raise_On_Parallel_Bars", "Cardio 20 min (Esteira ou Bike)": "Running_Treadmill", "Supino reto": "Barbell_Bench_Press_-_Medium_Grip", "Crucifixo": "Dumbbell_Flyes", "Puxada frontal": "Wide-Grip_Lat_Pulldown", "Remada curvada": "Bent_Over_Barbell_Row", "Levantamento terra": "Barbell_Deadlift", "Agachamento livre": "Barbell_Full_Squat", "Leg press": "Leg_Press", "Cadeira extensora": "Leg_Extensions", "Desenvolvimento": "Dumbbell_Shoulder_Press", "Elevação lateral": "Side_Lateral_Raise", "Rosca direta": "Barbell_Curl", "Tríceps na polia": "Triceps_Pushdown", "Prancha": "Plank", "__pushups": "Pushups", "__situps": "Crunches", "__running": "Running_Treadmill", "__walking": "Walking_Treadmill", "__cardio": "Bicycling_Stationary"};
+function photoFor(name) {
+  if (exercisePhotos[name]) return exercisePhotos[name];
+  const key = Object.keys(exercisePhotos).find(k => k.localeCompare(name, 'pt-BR', { sensitivity: 'base' }) === 0);
+  return key ? exercisePhotos[key] : null;
+}
+function photoThumb(name, label = name) {
+  const id = photoFor(name);
+  if (!id) return null;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'ex-thumb';
+  b.setAttribute('aria-label', `Ver como fazer ${label}`);
+  const img = document.createElement('img');
+  img.src = `exercises/${id}-0.webp`;
+  img.alt = '';
+  img.loading = 'lazy';
+  img.width = 56;
+  img.height = 56;
+  b.append(img);
+  b.onclick = event => { event.preventDefault(); event.stopPropagation(); openHowTo(label, id); };
+  return b;
+}
+let howToTimer = null;
+function openHowTo(name, id) {
+  const dlg = get('howto');
+  get('howto-title').textContent = name;
+  get('howto-a').src = `exercises/${id}-0.webp`;
+  get('howto-b').src = `exercises/${id}-1.webp`;
+  get('howto-video').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} execução correta`)}`;
+  const frames = get('howto-frames');
+  frames.classList.remove('end');
+  clearInterval(howToTimer);
+  howToTimer = setInterval(() => frames.classList.toggle('end'), 1100);
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
 const kg = n => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`;
 const gymText = e => `${e.sets}×${e.reps}${e.weight ? ` · ${kg(e.weight)}` : ''}`;
 const weekdayNames = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
@@ -2173,6 +2245,8 @@ function renderGym() {
         save({ gymExercises: state.gymExercises.filter(x => x.name !== g.name) });
         renderGym();
       };
+      const how = photoThumb(g.name);
+      if (how) { how.classList.add('small-thumb'); actions.prepend(how); }
       actions.append(stepper, log, remove);
       foot.append(actions);
       card.append(foot);
@@ -2343,10 +2417,14 @@ function renderPlans() {
         const name = document.createElement('span');
         name.className = 'step-name';
         name.textContent = n;
+        const thumb = photoThumb(n);
         const last = state.history.find(e => e.kind === 'gym' && e.gymName === n);
         const info = document.createElement('small');
         info.textContent = last ? gymText(last) : 'novo';
-        li.append(check, name, info);
+        const text = document.createElement('span');
+        text.className = 'step-text';
+        text.append(name, info);
+        li.append(check, ...(thumb ? [thumb] : []), text);
         if (!isDone) {
           const b = document.createElement('button');
           b.type = 'button';
@@ -3086,6 +3164,10 @@ get('account-logout').onclick = async () => {
   setSync('Salvando neste navegador');
   showLogin('Você saiu da conta.');
 };
+
+get('howto-close').onclick = () => get('howto').close();
+get('howto').addEventListener('close', () => clearInterval(howToTimer));
+get('howto').addEventListener('click', event => { if (event.target === get('howto')) get('howto').close(); });
 
 get('export').onclick = () => {
   const text = JSON.stringify({ ...state, ...(legacy ? { legacy } : {}) }, null, 2);
