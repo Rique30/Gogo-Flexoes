@@ -989,27 +989,87 @@ async function api(path, method, body, token = readLocal(tokenKey)) {
     cache: 'no-store'
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(new Error(data.message || 'Erro no servidor'), { code: data.error, status: response.status });
+  if (!response.ok) throw Object.assign(new Error(data.message || 'Erro no servidor'), { code: data.error, status: response.status, body: data });
   return data;
 }
+/* Sync between devices: every save says which version it was based on; the server
+   refuses stale saves (409) and the app merges both sides before saving again.
+   The app also pulls newer data when it comes back to the screen and every 30 s. */
+let lastSync = '';
+let inFlight = 0;
+const entryId = e => JSON.stringify(e, Object.keys(e).sort());
+const unionBy = (a = [], b = [], key) => { const seen = new Set(); return [...a, ...b].filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }); };
+function mergeState(server) {
+  const local = JSON.parse(JSON.stringify(state));
+  const merged = { ...server, ...local };
+  merged.history = unionBy(local.history, server.history, entryId).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  merged.habits = unionBy(local.habits, server.habits, x => x);
+  merged.habitMeta = { ...(server.habitMeta || {}), ...(local.habitMeta || {}) };
+  merged.workouts = unionBy(local.workouts, server.workouts, w => w.name);
+  merged.gymExercises = unionBy(local.gymExercises, server.gymExercises, g => g.name);
+  merged.customExercises = unionBy(local.customExercises, server.customExercises, x => x);
+  merged.earnedTitles = unionBy(local.earnedTitles, server.earnedTitles, x => x);
+  merged.appliedSeeds = unionBy(local.appliedSeeds, server.appliedSeeds, x => x);
+  return merged;
+}
+function adopt(data) {
+  load(data);
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+  fillKinds();
+  settle(true);
+  applySeeds();
+  checkTitles(true);
+  render();
+}
+async function pushState(data) {
+  inFlight += 1;
+  try {
+    const result = await api('api/estado', 'PUT', { data, base: lastSync || undefined });
+    lastSync = result.updatedAt;
+  } catch (error) {
+    if (error.code !== 'conflict') throw error;
+    lastSync = error.body.updatedAt;
+    adopt(mergeState(error.body.data));
+    const result = await api('api/estado', 'PUT', { data: JSON.parse(JSON.stringify(state)), base: lastSync });
+    lastSync = result.updatedAt;
+    toast('Sincronizado', 'Juntamos as mudanças feitas em outro aparelho.');
+  } finally {
+    inFlight -= 1;
+  }
+}
+async function pull() {
+  if (!account || remote?.kind !== 'api' || pendingWrite || inFlight || document.hidden) return;
+  try {
+    const found = await api('api/estado', 'GET');
+    if (pendingWrite || inFlight || !found.data || found.updatedAt === lastSync) return;
+    if (lastSync && new Date(found.updatedAt).getTime() <= new Date(lastSync).getTime()) return;
+    const tab = location.hash.slice(1);
+    lastSync = found.updatedAt;
+    adopt(found.data);
+    if (tab) showTab(tab, false);
+    setSync('Atualizado de outro aparelho');
+  } catch (error) {
+    if (error.status === 401) { writeLocal(tokenKey, ''); showLogin('Sua sessão terminou. Entre de novo.'); }
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+window.addEventListener('focus', () => pull());
+setInterval(pull, 30000);
+
 async function startSession(token, name, created) {
   writeLocal(tokenKey, token);
   writeLocal(nameKey, name);
   account = { name };
-  remote = { kind: 'api', set: data => api('api/estado', 'PUT', { data }) };
+  lastSync = '';
+  remote = { kind: 'api', set: data => pushState(data) };
   setSync('Carregando sua conta…');
   const found = created ? { data: null } : await api('api/estado', 'GET');
   if (found.data) {
-    load(found.data);
-    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
-    fillKinds();
-    settle(true);
-    applySeeds();
-    checkTitles(true);
-    render();
+    lastSync = found.updatedAt;
+    adopt(found.data);
     persist();
   } else {
-    await api('api/estado', 'PUT', { data: JSON.parse(JSON.stringify(state)) });
+    await pushState(JSON.parse(JSON.stringify(state)));
   }
   setSync('Salvo no banco');
   renderAccount();

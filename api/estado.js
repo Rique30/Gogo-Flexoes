@@ -17,6 +17,13 @@ export default async function handler(req, res) {
       if (!body.data || typeof body.data !== 'object' || !Array.isArray(body.data.history)) {
         return res.status(400).json({ error: 'bad_data', message: 'Dados inválidos.' });
       }
+      // Refuse to overwrite changes made on another device since this one last synced.
+      if (body.base) {
+        const current = await sql`select data, updated_at from rank_ativo_user_state where user_id = ${user.id}`;
+        if (current.length && new Date(current[0].updated_at).getTime() > new Date(body.base).getTime()) {
+          return res.status(409).json({ error: 'conflict', data: current[0].data, updatedAt: current[0].updated_at });
+        }
+      }
       const rows = await sql`
         insert into rank_ativo_user_state (user_id, data, updated_at) values (${user.id}, ${JSON.stringify(body.data)}::jsonb, now())
         on conflict (user_id) do update set data = excluded.data, updated_at = now()
