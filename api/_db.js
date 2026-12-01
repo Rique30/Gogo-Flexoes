@@ -28,6 +28,11 @@ export const ensureTables = () => (ready ??= (async () => {
     user_id integer not null references rank_ativo_users(id) on delete cascade,
     created_at timestamptz not null default now()
   )`;
+  await sql`create table if not exists rank_ativo_import_keys (
+    key_hash text primary key,
+    user_id integer not null unique references rank_ativo_users(id) on delete cascade,
+    created_at timestamptz not null default now()
+  )`;
   await sql`create table if not exists rank_ativo_user_state (
     user_id integer primary key references rank_ativo_users(id) on delete cascade,
     data jsonb not null,

@@ -27,3 +27,7 @@ No Histórico, cada registro tem um botão × para apagar (toque duas vezes) e a
 ## Fotos dos exercícios
 
 As fotos em `exercises/` vêm do [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (domínio público, Unlicense). Cada exercício das fichas, dos cartões da academia e das missões tem uma miniatura; ao tocar, abre o movimento animado (início e fim) e um link para vídeos no YouTube.
+
+## Calorias e Apple Saúde
+
+Ao terminar uma ficha, o app pergunta as calorias gastas. Em Ajustes → Sua conta → Apple Saúde / Fitness, o botão "Gerar código de envio" cria um código pessoal para um Atalho do iPhone, que lê a Energia Ativa do dia no app Saúde e faz `POST /api/calorias` com o cabeçalho `x-key` e o corpo `{ "kcal": número, "date": "yyyy-MM-dd" }`. Um envio por dia: enviar de novo no mesmo dia troca o valor. Quando o Apple Saúde está ligado, o total dele substitui o que foi digitado naquele dia.

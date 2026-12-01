@@ -1,5 +1,6 @@
 // Accounts: create an account, sign in, sign out and check who is signed in.
-import { sql, ensureTables, hashPassword, checkPassword, newSession, userFrom, bodyOf, noDatabase } from './_db.js';
+import { randomBytes } from 'node:crypto';
+import { sql, ensureTables, hashPassword, checkPassword, newSession, userFrom, bodyOf, noDatabase, sha } from './_db.js';
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -22,6 +23,15 @@ export default async function handler(req, res) {
       const user = await userFrom(req);
       if (user) await sql`delete from rank_ativo_sessions where token_hash = ${user.tokenHash}`;
       return res.status(200).json({ ok: true });
+    }
+    if (action === 'import-key') {
+      // Personal key for the iPhone Shortcut that sends Apple Health calories.
+      const user = await userFrom(req);
+      if (!user) return res.status(401).json({ error: 'signed_out' });
+      const key = randomBytes(24).toString('hex');
+      await sql`delete from rank_ativo_import_keys where user_id = ${user.id}`;
+      await sql`insert into rank_ativo_import_keys (key_hash, user_id) values (${sha(key)}, ${user.id})`;
+      return res.status(200).json({ key });
     }
     const display = String(name || '').trim();
     const username = display.toLowerCase();
