@@ -723,7 +723,18 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 <script>
 'use strict';
 
-const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', running: 'Corrida' };
+const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', running: 'Corrida', walking: 'Caminhada', cardio: 'Cardio (esteira, bike, elíptico)' };
+const distanceKinds = ['running', 'walking'];
+const enduranceKinds = ['running', 'walking', 'cardio', 'weekbonus'];
+const isCardioName = name => /^cardio/i.test(name || '');
+const weeklyRunGoal = 10;
+const weeklyRunBonus = 50;
+function activityXp(kind, amount) {
+  if (kind === 'running') return gain(Math.max(1, Math.round(amount * 10)), 'running');
+  if (kind === 'walking') return gain(Math.max(1, Math.round(amount * 5)), 'cardio');
+  if (kind === 'cardio') return gain(Math.max(1, Math.round(amount * 2)), 'cardio');
+  return gain(Math.max(1, Math.round(amount)), 'reps');
+}
 const missions = [
   { kind: 'pushups', goal: 10 },
   { kind: 'situps', goal: 50 },
@@ -946,7 +957,8 @@ const bonusFor = date => gain((isHard(date) ? 40 : 20) + (levelNow() >= 34 ? 10 
 
 function quantity(kind, amount) {
   const n = amount.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-  if (kind === 'running') return `${n} km`;
+  if (distanceKinds.includes(kind)) return `${n} km`;
+  if (kind === 'cardio') return `${n} min`;
   return `${n} ${amount === 1 ? 'repetição' : 'repetições'}`;
 }
 function progressFor(kind, date) {
@@ -1090,6 +1102,7 @@ const titles = [
   { id: 'punho', name: 'Corpo Reforçado', desc: 'Faça 1.000 flexões no total.', target: 1000, value: st => st.pushups, icon: icons.strength },
   { id: 'pilar', name: 'Postura de Cavaleiro', desc: 'Faça 1.000 agachamentos no total.', target: 1000, value: st => st.squats, icon: '<path d="M6 21V8l6-5 6 5v13M10 21v-6h4v6"/>' },
   { id: 'nucleo', name: 'Núcleo Firme', desc: 'Faça 1.000 abdominais no total.', target: 1000, value: st => st.situps, icon: '<rect x="7" y="3" width="10" height="18" rx="3"/><path d="M7 9h10M7 15h10"/>' },
+  { id: 'folego', name: 'Fôlego de Aço', desc: 'Corra 100 km no total.', target: 100, value: st => st.km, unit: 'km', icon: icons.run },
   { id: 'andarilho', name: 'Explorador da Zona Morta', desc: 'Corra 50 km no total.', target: 50, value: st => st.km, unit: 'km', icon: icons.run },
   { id: 'forjado', name: 'Mestre do Arsenal', desc: 'Vá à academia em 30 dias diferentes.', target: 30, value: st => st.gymDays.size, icon: icons.academia },
   { id: 'limites', name: 'Além dos Limites', desc: 'Bata 10 recordes de carga. Treinar além dos limites é um dos caminhos para a Ascensão.', target: 10, value: st => st.prs, icon: '<path d="M4 20L20 4M14 4h6v6"/>' },
@@ -1149,8 +1162,11 @@ function renderHome() {
   for (const e of state.history) {
     if (e.kind === 'penalty') continue;
     if (e.kind === 'habit') totals.Disciplina += e.xp;
-    else if (e.kind === 'running') totals.Resistência += e.xp;
-    else totals.Força += e.xp;
+    else if (enduranceKinds.includes(e.kind) || (e.kind === 'gym' && isCardioName(e.gymName))) totals.Resistência += e.xp;
+    else {
+      totals.Força += e.xp;
+      if (e.kind === 'gym') totals.Resistência += Math.round(e.xp * (e.reps >= 15 ? .5 : .25));
+    }
   }
   const top = Math.max(100, ...Object.values(totals));
   get('attributes').replaceChildren(...Object.entries(totals).map(([name, value]) => {
@@ -1407,7 +1423,7 @@ function renderHistory() {
       li.className = `entry${e.kind === 'penalty' ? ' penalty' : ''}`;
       const dot = document.createElement('span');
       dot.className = 'dot';
-      dot.innerHTML = svg(icons[e.kind === 'penalty' ? 'penalty' : e.kind === 'habit' ? 'habit' : e.kind === 'running' ? 'run' : 'strength'], 18);
+      dot.innerHTML = svg(icons[e.kind === 'penalty' ? 'penalty' : e.kind === 'habit' ? 'habit' : enduranceKinds.includes(e.kind) ? 'run' : 'strength'], 18);
       const what = document.createElement('div');
       what.className = 'what';
       const strong = document.createElement('strong');
@@ -1421,6 +1437,9 @@ function renderHistory() {
       } else if (e.kind === 'habit') {
         strong.textContent = e.habitName;
         small.textContent = 'Hábito concluído';
+      } else if (e.kind === 'weekbonus') {
+        strong.textContent = 'Meta semanal de corrida';
+        small.textContent = `${quantity('running', e.amount)} corridos na semana`;
       } else {
         strong.textContent = e.exerciseName || activities[e.kind] || 'Atividade';
         small.textContent = `${quantity(e.kind, e.amount)}${e.duration ? ` · ${e.duration} min` : ''}${e.legacyName ? ` · ${e.legacyName}` : ''}`;
@@ -1821,7 +1840,7 @@ let editingPlan = null;
 const dayLetters = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const dayShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const listPt = items => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`;
-const loggedOn = (name, date) => state.history.some(e => e.kind === 'gym' && e.gymName === name && e.date === date);
+const loggedOn = (name, date) => state.history.some(e => e.date === date && ((e.kind === 'gym' && e.gymName === name) || (isCardioName(name) && e.kind === 'cardio')));
 
 let viewDay = null;
 
@@ -1963,7 +1982,13 @@ function renderPlans() {
           b.className = 'ghost small';
           b.textContent = 'Registrar';
           b.setAttribute('aria-label', `Registrar ${n}`);
-          b.onclick = () => {
+          b.onclick = isCardioName(n) ? () => {
+            location.hash = 'missoes';
+            kindInput.value = 'cardio';
+            updateForm();
+            amountInput.value = (n.match(/\d+/) || [20])[0];
+            setTimeout(() => { get('registro').scrollIntoView({ behavior: 'smooth', block: 'center' }); amountInput.focus({ preventScroll: true }); }, 60);
+          } : () => {
             get('gym-kind').value = n;
             prefillGym(n);
             get('gym-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2075,13 +2100,28 @@ function renderPlans() {
     meta.className = 'plan-meta';
     const doneDays = Math.min(doneOn.length, run.days.length);
     meta.textContent = `${listPt(run.days.map(d => dayShort[d]))} · ${doneDays} de ${run.days.length} ${run.days.length === 1 ? 'corrida feita' : 'corridas feitas'} nesta semana`;
+    const weekKm = weekRunKm(week);
+    const goalLine = document.createElement('div');
+    goalLine.className = 'stack';
+    goalLine.style.gap = '.35rem';
+    const goalText = document.createElement('p');
+    goalText.className = 'plan-meta';
+    goalText.textContent = weekKm >= weeklyRunGoal
+      ? `Meta semanal batida: ${quantity('running', weekKm)} · +${weeklyRunBonus} XP`
+      : `Meta semanal: ${quantity('running', weekKm)} de ${quantity('running', weeklyRunGoal)} · vale +${weeklyRunBonus} XP de Resistência`;
+    const goalBar = document.createElement('div');
+    goalBar.className = 'bar thin';
+    const goalFill = document.createElement('i');
+    goalBar.append(goalFill);
+    requestAnimationFrame(() => { goalFill.style.width = `${Math.min(weekKm / weeklyRunGoal, 1) * 100}%`; });
+    goalLine.append(goalText, goalBar);
     const ex = document.createElement('ul');
     ex.className = 'plan-ex';
     const li = document.createElement('li');
     li.style.setProperty('--c', 'var(--g-costas)');
     li.textContent = `${quantity('running', run.km)} por dia · registre em Missões`;
     ex.append(li);
-    card.append(top, chips, meta, ex);
+    card.append(top, chips, meta, goalLine, ex);
     return card;
   }
 }
@@ -2310,11 +2350,12 @@ window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
 /* Actions */
 function updateForm() {
-  const running = kindInput.value === 'running';
-  get('amount-label').textContent = running ? 'Distância em km' : 'Repetições';
+  const running = distanceKinds.includes(kindInput.value);
+  const minutes = kindInput.value === 'cardio';
+  get('amount-label').textContent = running ? 'Distância em km' : minutes ? 'Tempo em minutos' : 'Repetições';
   amountInput.min = running ? '0.01' : '1';
   amountInput.step = amountInput.min;
-  amountInput.max = running ? '1000' : '10000';
+  amountInput.max = running ? '1000' : minutes ? '1440' : '10000';
   amountInput.inputMode = running ? 'decimal' : 'numeric';
   amountInput.value = '';
   get('duration-field').hidden = !running;
@@ -2350,6 +2391,19 @@ function streakText() {
   return `${s} ${s === 1 ? 'dia seguido' : 'dias seguidos'}`;
 }
 
+function weekRunKm(week = weekDates()) {
+  return state.history.filter(e => e.kind === 'running' && e.date >= week[0] && e.date <= week[6])
+    .reduce((t, e) => t + Math.round(e.amount * 100), 0) / 100;
+}
+function checkWeekRun(kmBefore) {
+  const week = weekDates();
+  const kmAfter = weekRunKm(week);
+  const already = state.history.some(e => e.kind === 'weekbonus' && e.date >= week[0] && e.date <= week[6]);
+  if (already || kmBefore >= weeklyRunGoal || kmAfter < weeklyRunGoal) return;
+  save({ history: [{ kind: 'weekbonus', amount: weeklyRunGoal, date: localDate(), xp: weeklyRunBonus }, ...state.history] });
+  toast('Meta semanal de corrida', `${quantity('running', kmAfter)} nesta semana · +${weeklyRunBonus} XP de Resistência`, 'big');
+}
+
 get('activity').addEventListener('submit', event => {
   event.preventDefault();
   const kind = kindInput.value;
@@ -2362,11 +2416,13 @@ get('activity').addEventListener('submit', event => {
   const progress = progressFor(kind, date);
   const goal = mission ? goalFor(kind, date) : 0;
   const completed = mission && progress < goal && Math.round((progress + amount) * 100) >= goal * 100;
-  const xp = gain(Math.max(1, Math.round(kind === 'running' ? amount * 10 : amount)), kind === 'running' ? 'running' : 'reps') + (completed ? bonusFor(date) : 0);
+  const xp = activityXp(kind, amount) + (completed ? bonusFor(date) : 0);
   const entry = { kind, amount, date, xp };
   if (kind.startsWith('custom:')) entry.exerciseName = kind.slice(7);
   if (!durationInput.disabled && durationInput.value) entry.duration = durationInput.valueAsNumber;
+  const kmBefore = weekRunKm();
   save({ history: [entry, ...state.history] });
+  if (kind === 'running') checkWeekRun(kmBefore);
   floatXp(xp, event.submitter || get('activity'));
   get('feedback').textContent = `Atividade salva. +${xp} XP.`;
   if (completed) toast('Missão concluída', `${activities[kind]} · +${bonusFor(date)} XP de bônus`);
@@ -2497,10 +2553,13 @@ get('restart-yes').onclick = () => {
   render(true);
 };
 
-const kinds = new Set(['pushups', 'squats', 'situps', 'running', 'habit', 'gym', 'penalty']);
+const kinds = new Set(['pushups', 'squats', 'situps', 'running', 'walking', 'cardio', 'weekbonus', 'habit', 'gym', 'penalty']);
 const entryKey = e => [e.kind, e.date, e.amount, e.gymName || '', e.sets || '', e.reps || '', e.weight || '', e.habitName || '', e.exerciseName || ''].join('|');
 function baseXp(e) {
   if (e.kind === 'running') return Math.max(1, Math.round(e.amount * 10));
+  if (e.kind === 'walking') return Math.max(1, Math.round(e.amount * 5));
+  if (e.kind === 'cardio') return Math.max(1, Math.round(e.amount * 2));
+  if (e.kind === 'weekbonus') return weeklyRunBonus;
   if (e.kind === 'gym') return Math.max(5, Math.round(e.sets * e.reps / 3));
   if (e.kind === 'habit') return 10;
   return Math.max(1, Math.round(e.amount));
@@ -2584,7 +2643,8 @@ const seeds = [
   { id: 'estudos-2026-12-01', title: 'Hábito: Estudar', message: 'Estudos de segunda (30/11) e terça (01/12) marcados. Disciplina subiu.', addHabits: ['Estudar'], data: {"history": [{"kind": "habit", "habitName": "Estudar", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Estudar", "date": "2026-12-01", "xp": 15}]} },
   { id: 'habitos-2026-12-01', title: 'Hábitos novos', message: 'Água, sono, whey e creatina, acordar cedo, deveres de casa e leitura. Estudar vale na segunda e na terça.', addHabits: ["Beber 2 L de água", "Dormir 7 h", "Tomar whey e creatina", "Acordar cedo", "Fazer os deveres de casa", "Ler"], habitMeta: {"Beber 2 L de água": {"since": "2026-12-01"}, "Dormir 7 h": {"since": "2026-12-01"}, "Tomar whey e creatina": {"since": "2026-12-01"}, "Acordar cedo": {"since": "2026-12-01"}, "Fazer os deveres de casa": {"since": "2026-12-01"}, "Ler": {"since": "2026-12-01"}, "Estudar": {"since": "2026-11-30", "days": [0, 1]}}, overrideMeta: true, data: { history: [] } },
   { id: 'habitos-passados-2026-12-01', title: 'Hábitos marcados', message: 'Whey e creatina, água e deveres de casa marcados de 23/11 a 01/12.', data: {"history": [{"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-23", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-23", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-23", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-26", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-26", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-26", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-27", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-27", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-27", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-28", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-28", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-28", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-29", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-29", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-29", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Tomar whey e creatina", "date": "2026-12-01", "xp": 15}, {"kind": "habit", "habitName": "Beber 2 L de água", "date": "2026-12-01", "xp": 15}, {"kind": "habit", "habitName": "Fazer os deveres de casa", "date": "2026-12-01", "xp": 15}]} },
-  { id: 'ler-2026-11-28', title: 'Leitura marcada', message: 'Ler marcado na terça (24/11), quarta (25/11) e sábado (28/11).', data: {"history": [{"kind": "habit", "habitName": "Ler", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Ler", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Ler", "date": "2026-11-28", "xp": 15}]} }
+  { id: 'ler-2026-11-28', title: 'Leitura marcada', message: 'Ler marcado na terça (24/11), quarta (25/11) e sábado (28/11).', data: {"history": [{"kind": "habit", "habitName": "Ler", "date": "2026-11-24", "xp": 15}, {"kind": "habit", "habitName": "Ler", "date": "2026-11-25", "xp": 15}, {"kind": "habit", "habitName": "Ler", "date": "2026-11-28", "xp": 15}]} },
+  { id: 'meta-km-2026-11-29', title: 'Meta semanal de corrida', message: 'Semana de 23 a 29/11: 10,17 km corridos · +50 XP de Resistência.', data: {"history": [{"kind": "weekbonus", "amount": 10, "date": "2026-11-29", "xp": 50}]} }
 ];
 function applySeeds() {
   const applied = Array.isArray(state.appliedSeeds) ? state.appliedSeeds : [];
