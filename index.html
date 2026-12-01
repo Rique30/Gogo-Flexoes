@@ -232,6 +232,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .entry.penalty .dot { background: var(--ember-soft); color: var(--ember); }
 .entry .what { flex: 1; min-width: 0; }
 .entry .what small { display: block; color: var(--muted); font-size: .8rem; }
+.entry .xp-tag.pending { color: var(--muted); font-size: .8rem; font-weight: 700; text-align: right; }
 .entry .xp-tag { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
 .entry.penalty .xp-tag { color: var(--ember); }
 textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMono-Regular", Menlo, monospace; background: #0f0808; color: var(--text); border: 1px solid var(--line-strong); border-radius: 10px; padding: .75rem; }
@@ -1583,7 +1584,8 @@ function renderHistory() {
       what.append(strong, small);
       const tag = document.createElement('span');
       tag.className = 'xp-tag';
-      tag.textContent = e.legacyName ? '' : `${e.xp > 0 ? '+' : ''}${e.xp} XP`;
+      tag.textContent = e.legacyName ? '' : e.pendingXp ? `+${e.pendingXp} XP ao terminar` : `${e.xp > 0 ? '+' : ''}${e.xp} XP`;
+      if (e.pendingXp) tag.classList.add('pending');
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'entry-del';
@@ -1605,6 +1607,33 @@ function renderHistory() {
     return section;
   }));
 }
+
+/* Gym XP inside a plan is held until every exercise of that plan is logged on the same day. */
+function releasePlanXp(date) {
+  let total = 0;
+  const known = new Set(state.gymExercises.map(g => g.name));
+  for (const w of state.workouts) {
+    const names = w.exercises.filter(n => known.has(n) || isCardioName(n));
+    if (!names.length || !names.every(n => loggedOn(n, date))) continue;
+    let planXp = 0;
+    for (const e of state.history) {
+      if (e.kind === 'gym' && e.date === date && e.pendingXp && names.includes(e.gymName)) {
+        planXp += e.pendingXp;
+        e.xp = e.pendingXp;
+        delete e.pendingXp;
+      }
+    }
+    if (planXp) {
+      total += planXp;
+      toast('Treino completo', `${w.name} · +${planXp} XP liberados`, 'big');
+    }
+  }
+  if (total) save({ history: [...state.history] });
+  return total;
+}
+const pendingPlanXp = (w, date) => state.history
+  .filter(e => e.kind === 'gym' && e.date === date && e.pendingXp && w.exercises.includes(e.gymName))
+  .reduce((t, e) => t + e.pendingXp, 0);
 
 function removeEntry(entry) {
   const before = state.history;
@@ -2118,6 +2147,18 @@ function renderPlans() {
         titles.append(note);
       }
       const done = w.exercises.filter(n => loggedOn(n, today)).length;
+      const waiting = pendingPlanXp(w, today);
+      if (waiting) {
+        const note = document.createElement('p');
+        note.className = 'view-note';
+        note.textContent = `+${waiting} XP guardados · liberados quando você terminar todos os exercícios`;
+        titles.append(note);
+      } else if (done === 0) {
+        const note = document.createElement('p');
+        note.className = 'view-note';
+        note.textContent = 'O XP da academia é liberado quando você termina a ficha inteira.';
+        titles.append(note);
+      }
       const pill = document.createElement('span');
       pill.className = `pill${w.exercises.length && done === w.exercises.length ? ' done' : ''}`;
       pill.textContent = `${done} de ${w.exercises.length} feitos`;
@@ -2590,6 +2631,7 @@ get('activity').addEventListener('submit', event => {
   const kmBefore = weekRunKm();
   save({ history: [entry, ...state.history] });
   if (kind === 'running') checkWeekRun(kmBefore);
+  if (kind === 'cardio') releasePlanXp(date);
   floatXp(xp, event.submitter || get('activity'));
   get('feedback').textContent = `Atividade salva. +${xp} XP.`;
   if (completed) toast('Missão concluída', `${activities[kind]} · +${bonusFor(date)} XP de bônus`);
@@ -2684,11 +2726,17 @@ get('gym-form').addEventListener('submit', event => {
   const alreadyToday = state.history.some(e => e.kind === 'gym' && e.gymName === gymName && e.date === date);
   const prevTop = Math.max(0, ...sessionsOf(gymName).map(s => s.top));
   const xp = gain(Math.max(5, Math.round(sets * reps / 3)), 'gym');
-  const entry = { kind: 'gym', gymName, sets, reps, amount: sets * reps, date, xp };
+  const inPlan = state.workouts.some(w => w.exercises.includes(gymName));
+  const entry = { kind: 'gym', gymName, sets, reps, amount: sets * reps, date, xp: inPlan ? 0 : xp };
+  if (inPlan) entry.pendingXp = xp;
   if (weight > 0) entry.weight = Math.round(weight * 10) / 10;
   save({ history: [entry, ...state.history] });
-  floatXp(xp, event.submitter || get('gym-form'));
-  get('gym-feedback').textContent = `${gymName} · ${gymText(entry)} salvo. +${xp} XP.`;
+  const released = releasePlanXp(date);
+  if (!inPlan) floatXp(xp, event.submitter || get('gym-form'));
+  else if (released) floatXp(released, event.submitter || get('gym-form'));
+  get('gym-feedback').textContent = !inPlan ? `${gymName} · ${gymText(entry)} salvo. +${xp} XP.`
+    : released ? `${gymName} salvo. Treino completo: +${released} XP.`
+    : `${gymName} · ${gymText(entry)} salvo. +${xp} XP quando terminar a ficha.`;
   const g = state.gymExercises.find(x => x.name === gymName);
   const week = weekDates();
   const times = new Set(state.history.filter(e => e.kind === 'gym' && e.gymName === gymName && e.date >= week[0]).map(e => e.date)).size;
