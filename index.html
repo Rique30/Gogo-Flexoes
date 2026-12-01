@@ -1032,7 +1032,9 @@ let lastSync = '';
 let inFlight = 0;
 const entryId = e => JSON.stringify(e, Object.keys(e).sort());
 const unionBy = (a = [], b = [], key) => { const seen = new Set(); return [...a, ...b].filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }); };
+const asData = data => (typeof data === 'string' ? JSON.parse(data) : data);
 function mergeState(server) {
+  server = asData(server) || {};
   const local = JSON.parse(JSON.stringify(state));
   const merged = { ...server, ...local };
   merged.history = unionBy(local.history, server.history, entryId).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
@@ -1078,7 +1080,7 @@ async function pull() {
     if (lastSync && new Date(found.updatedAt).getTime() <= new Date(lastSync).getTime()) return;
     const tab = location.hash.slice(1);
     lastSync = found.updatedAt;
-    adopt(found.data);
+    adopt(asData(found.data));
     if (tab) showTab(tab, false);
     setSync('Atualizado de outro aparelho');
   } catch (error) {
@@ -1098,8 +1100,10 @@ async function startSession(token, name, created) {
   setSync('Carregando sua conta…');
   const found = created ? { data: null } : await api('api/estado', 'GET');
   if (found.data) {
+    // Join what this device has with what the account has, so nothing saved
+    // only on this device is lost when signing in.
     lastSync = found.updatedAt;
-    adopt(found.data);
+    adopt(mergeState(asData(found.data)));
     persist();
   } else {
     await pushState(JSON.parse(JSON.stringify(state)));
