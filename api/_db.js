@@ -1,11 +1,17 @@
 // Shared database helpers for the API routes (files starting with _ are not routes).
-import { neon } from '@neondatabase/serverless';
+import postgres from 'postgres';
 import { createHash, randomBytes, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
 const scrypt = promisify(scryptCb);
-const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.DATABASE_URL_UNPOOLED;
-export const sql = url ? neon(url) : null;
+// Works with the Supabase or Neon connection string that Vercel adds to the project.
+const raw = process.env.POSTGRES_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL_NON_POOLING;
+function connect(text) {
+  const url = new URL(text);
+  url.search = ''; // drop sslmode and provider-specific flags; SSL is set below
+  return postgres(url.toString(), { ssl: 'require', prepare: false, max: 1, idle_timeout: 20, connect_timeout: 10 });
+}
+export const sql = raw ? connect(raw) : null;
 
 let ready = null;
 export const ensureTables = () => (ready ??= (async () => {

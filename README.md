@@ -18,8 +18,8 @@ Abra `index.html` no navegador ou publique o arquivo na raiz do GitHub Pages. É
 
 Os dados ficam no armazenamento local do navegador. Registros antigos do Rank Ativo e do Gogo Flex na mesma origem continuam aparecendo.
 
-## Conta e banco de dados (Vercel + Neon)
+## Conta e banco de dados (Vercel + Postgres)
 
-No Vercel o app pede login (nome e senha). As funções `api/auth.js` (criar conta, entrar, sair) e `api/estado.js` (ler e salvar os dados) usam o Neon pela variável `DATABASE_URL`. As senhas são guardadas com scrypt e sal; cada login cria uma sessão com token aleatório, guardado no banco só como hash. Ao criar a conta, tudo o que já estava no aparelho vai para ela.
+No Vercel o app pede login (nome e senha). As funções `api/auth.js` (criar conta, entrar, sair) e `api/estado.js` (ler e salvar os dados) usam o Postgres ligado ao projeto (Supabase ou Neon) pela variável `POSTGRES_URL` ou `DATABASE_URL`. As senhas são guardadas com scrypt e sal; cada login cria uma sessão com token aleatório, guardado no banco só como hash. Ao criar a conta, tudo o que já estava no aparelho vai para ela.
 
 No Histórico, cada registro tem um botão × para apagar (toque duas vezes) e a barra **Desfazer** devolve o registro.
