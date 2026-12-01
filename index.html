@@ -707,6 +707,20 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
         <ul class="habit-rows" id="habit-list"></ul>
       </section>
     </div>
+    <section class="card stack" id="db-card" aria-labelledby="db-title" hidden>
+      <h3 id="db-title">Sincronizar com o banco</h3>
+      <p class="muted">Salve seus dados no banco para ver o mesmo progresso no celular, no computador ou em outro navegador. Use o mesmo PIN em todos os aparelhos. Na primeira vez, tudo o que está neste aparelho é enviado para o banco.</p>
+      <form id="db-form">
+        <label for="db-pin">Seu PIN (mínimo 4 caracteres; quanto mais longo, mais seguro)</label>
+        <input id="db-pin" type="password" minlength="4" maxlength="64" required autocomplete="current-password" placeholder="Ex.: sombras2026">
+        <button type="submit" style="justify-self:start">Conectar ao banco</button>
+      </form>
+      <div id="db-off" class="row-btns" style="display:flex;flex-wrap:wrap;gap:.5rem" hidden>
+        <button type="button" class="ghost" id="db-sync">Salvar agora</button>
+        <button type="button" class="ghost" id="db-logout">Desconectar deste aparelho</button>
+      </div>
+      <p id="db-status" class="field-note" role="status"></p>
+    </section>
     <section class="card stack" aria-labelledby="backup-title">
       <h3 id="backup-title">Backup</h3>
       <p class="muted">Copie seus dados em JSON para guardar em uma nota ou arquivo.</p>
@@ -864,16 +878,88 @@ load(saved);
 /* Saving: the signed-in account is the main copy, the browser keeps a backup. */
 let remote = null;
 let writing = Promise.resolve();
-const setSync = text => { get('sync').textContent = text; };
+const setSync = text => {
+  get('sync').textContent = text;
+  const status = get('db-status');
+  if (status && remote?.kind === 'api') status.textContent = text;
+};
+let pendingWrite = null;
 function persist() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
   if (!remote) return;
-  const snapshot = JSON.parse(JSON.stringify(state));
-  writing = writing.then(() => remote.set(snapshot))
-    .then(() => setSync('Salvo na sua conta'))
-    .catch(error => setSync(error?.code === 'quota_exceeded'
-      ? 'Espaço da conta cheio. Salvando neste navegador.'
-      : 'Não foi possível salvar na conta. Salvando neste navegador.'));
+  const push = () => {
+    pendingWrite = null;
+    const snapshot = JSON.parse(JSON.stringify(state));
+    const where = remote.kind === 'api' ? 'no banco' : 'na sua conta';
+    writing = writing.then(() => remote.set(snapshot))
+      .then(() => setSync(`Salvo ${where}`))
+      .catch(error => setSync(error?.code === 'quota_exceeded'
+        ? 'Espaço da conta cheio. Salvando neste navegador.'
+        : `Sem conexão com o banco. Salvando neste navegador.`));
+  };
+  if (remote.kind !== 'api') { push(); return; }
+  clearTimeout(pendingWrite);
+  pendingWrite = setTimeout(push, 700);
+}
+
+/* Database on Vercel: /api/estado keeps one copy per PIN. */
+const pinKey = 'rank-ativo-pin';
+const readPin = () => { try { return localStorage.getItem(pinKey) || ''; } catch { return ''; } };
+async function api(method, pin, data) {
+  const response = await fetch('api/estado', {
+    method,
+    headers: { 'x-pin': pin, ...(data ? { 'content-type': 'application/json' } : {}) },
+    body: data ? JSON.stringify({ data }) : undefined,
+    cache: 'no-store'
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(body.message || 'Erro no banco'), { code: body.error });
+  return body;
+}
+async function connectDb(pin, announce = false) {
+  const status = get('db-status');
+  setSync('Conectando ao banco…');
+  try {
+    const found = await api('GET', pin);
+    remote = { kind: 'api', set: data => api('PUT', pin, data) };
+    try { localStorage.setItem(pinKey, pin); } catch {}
+    if (found.data) {
+      load(found.data);
+      try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+      fillKinds();
+      settle(true);
+      applySeeds();
+      checkTitles(true);
+      render();
+      persist();
+      setSync('Salvo no banco');
+      if (announce) toast('Banco conectado', 'Seus dados foram carregados do banco.', 'big');
+    } else {
+      setSync('Enviando seus dados para o banco…');
+      await api('PUT', pin, JSON.parse(JSON.stringify(state)));
+      setSync('Salvo no banco');
+      if (announce) toast('Banco conectado', 'Tudo o que estava neste aparelho foi salvo no banco.', 'big');
+    }
+    renderDb();
+    return true;
+  } catch (error) {
+    remote = null;
+    const text = error.code === 'no_database' ? 'O banco ainda não está ligado ao projeto no Vercel.'
+      : error.code === 'bad_pin' ? error.message
+      : 'Não foi possível conectar ao banco. Salvando neste navegador.';
+    setSync('Salvando neste navegador');
+    if (status) status.textContent = text;
+    renderDb();
+    return false;
+  }
+}
+function renderDb() {
+  const box = get('db-card');
+  if (!box) return;
+  const on = remote?.kind === 'api';
+  get('db-form').hidden = on;
+  get('db-off').hidden = !on;
+  if (on) get('db-status').textContent = get('sync').textContent;
 }
 function save(changes) {
   Object.assign(state, changes);
@@ -881,7 +967,15 @@ function save(changes) {
 }
 async function connect() {
   const claude = window.claude;
-  if (!claude?.use) return;
+  if (!claude?.use) {
+    if (location.protocol.startsWith('http')) {
+      get('db-card').hidden = false;
+      const pin = readPin();
+      if (pin) await connectDb(pin);
+      else renderDb();
+    }
+    return;
+  }
   const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
   const id = await user?.id?.();
   if (!db || !id) return;
@@ -2674,6 +2768,25 @@ function applySeeds() {
     }
   }
 }
+
+get('db-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const pin = get('db-pin').value.trim();
+  if (pin.length < 4) { get('db-status').textContent = 'O PIN precisa ter pelo menos 4 caracteres.'; return; }
+  const button = event.submitter || get('db-form').querySelector('button');
+  button.disabled = true;
+  get('db-status').textContent = 'Conectando…';
+  if (await connectDb(pin, true)) get('db-pin').value = '';
+  button.disabled = false;
+});
+get('db-sync').onclick = () => { persist(); get('db-status').textContent = 'Salvando…'; };
+get('db-logout').onclick = () => {
+  try { localStorage.removeItem(pinKey); } catch {}
+  remote = null;
+  setSync('Salvando neste navegador');
+  get('db-status').textContent = 'Desconectado. Os dados continuam no banco e neste aparelho.';
+  renderDb();
+};
 
 get('export').onclick = () => {
   const text = JSON.stringify({ ...state, ...(legacy ? { legacy } : {}) }, null, 2);
