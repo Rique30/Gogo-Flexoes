@@ -412,6 +412,24 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .title-card p { color: var(--muted); font-size: .84rem; }
 .title-card .t-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+/* History delete and undo */
+.entry-del { flex: none; min-width: 30px; height: 30px; padding: 0 .45rem; border-radius: 8px; background: transparent; color: var(--muted); border: 1px solid transparent; font-size: 1rem; font-weight: 700; }
+.entry-del:hover { color: var(--ember); background: var(--ember-soft); }
+.entry-del.confirm { background: var(--ember); color: #fff3e6; font-size: .75rem; }
+.undo-bar { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: .8rem; padding: .55rem .6rem .55rem 1rem; border-radius: 12px; background: #1e1010; border: 1px solid var(--gold); box-shadow: 0 18px 40px -18px #000; font-weight: 700; width: max-content; max-width: calc(100vw - 32px); }
+@media (min-width: 761px) { .undo-bar { bottom: 24px; } }
+
+/* Login */
+body.locked { overflow: hidden; }
+.login { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(120% 80% at 50% 0%, #4f1016, var(--bg) 70%); overflow-y: auto; }
+.login-box { width: min(100%, 380px); display: grid; gap: .6rem; padding: 1.5rem; border-radius: calc(var(--radius) + 4px); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line-strong); box-shadow: 0 30px 80px -30px #000; animation: enter .45s var(--ease); }
+.login-logo { justify-self: center; border-radius: 22px; box-shadow: 0 0 28px rgba(224, 51, 60, .45); }
+.login-box h1 { font-family: var(--font-display); font-size: 1.5rem; text-align: center; color: var(--gold); margin-bottom: .3rem; }
+.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #0f0808; border: 1px solid var(--line); }
+.login-tabs button { padding: .55rem; background: transparent; color: var(--muted); border-radius: 9px; }
+.login-tabs button[aria-selected="true"] { background: var(--gold); color: var(--on-gold); }
+.login-box button[type=submit] { margin-top: .3rem; }
+
 /* Toast */
 .toasts { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: grid; gap: .5rem; width: min(92vw, 380px); pointer-events: none; }
 @media (min-width: 761px) { .toasts { bottom: auto; top: calc(80px + env(safe-area-inset-top, 0px)); } }
@@ -707,19 +725,14 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
         <ul class="habit-rows" id="habit-list"></ul>
       </section>
     </div>
-    <section class="card stack" id="db-card" aria-labelledby="db-title" hidden>
-      <h3 id="db-title">Sincronizar com o banco</h3>
-      <p class="muted">Salve seus dados no banco para ver o mesmo progresso no celular, no computador ou em outro navegador. Use o mesmo PIN em todos os aparelhos. Na primeira vez, tudo o que está neste aparelho é enviado para o banco.</p>
-      <form id="db-form">
-        <label for="db-pin">Seu PIN (mínimo 4 caracteres; quanto mais longo, mais seguro)</label>
-        <input id="db-pin" type="password" minlength="4" maxlength="64" required autocomplete="current-password" placeholder="Ex.: sombras2026">
-        <button type="submit" style="justify-self:start">Conectar ao banco</button>
-      </form>
-      <div id="db-off" class="row-btns" style="display:flex;flex-wrap:wrap;gap:.5rem" hidden>
-        <button type="button" class="ghost" id="db-sync">Salvar agora</button>
-        <button type="button" class="ghost" id="db-logout">Desconectar deste aparelho</button>
+    <section class="card stack" id="account-card" aria-labelledby="account-title" hidden>
+      <h3 id="account-title">Sua conta</h3>
+      <p class="muted">Conectado como <strong id="account-name"></strong>. Seus dados são salvos no banco e aparecem em qualquer aparelho em que você entrar com esse nome e senha.</p>
+      <div class="row-btns" style="display:flex;flex-wrap:wrap;gap:.5rem">
+        <button type="button" class="ghost" id="account-sync">Salvar agora</button>
+        <button type="button" class="ghost" id="account-logout">Sair da conta</button>
       </div>
-      <p id="db-status" class="field-note" role="status"></p>
+      <p id="account-status" class="field-note" role="status"></p>
     </section>
     <section class="card stack" aria-labelledby="backup-title">
       <h3 id="backup-title">Backup</h3>
@@ -739,7 +752,25 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 </main>
 
 <nav class="bottom-nav" aria-label="Seções" data-nav></nav>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="login-title" hidden>
+  <form class="login-box" id="login-form">
+    <img src="icons/icon-192.png" width="88" height="88" alt="" class="login-logo">
+    <h1 id="login-title">Sombras do Destino</h1>
+    <div class="login-tabs" role="tablist">
+      <button type="button" role="tab" data-login-mode="login" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" data-login-mode="register" aria-selected="false">Criar conta</button>
+    </div>
+    <p class="field-note" id="login-hint">Entre com o nome e a senha da sua conta.</p>
+    <label for="login-name">Nome</label>
+    <input id="login-name" type="text" maxlength="30" required autocomplete="username" autocapitalize="none" placeholder="Seu nome de usuário">
+    <label for="login-password">Senha</label>
+    <input id="login-password" type="password" minlength="6" maxlength="200" required autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+    <button type="submit" id="login-submit">Entrar</button>
+    <p class="field-note" id="login-feedback" role="status"></p>
+  </form>
+</div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="undo-bar" id="undo-bar" role="status" hidden><span id="undo-text">Registro apagado</span><button type="button" class="small" id="undo-btn">Desfazer</button></div>
 
 <script>
 'use strict';
@@ -880,8 +911,6 @@ let remote = null;
 let writing = Promise.resolve();
 const setSync = text => {
   get('sync').textContent = text;
-  const status = get('db-status');
-  if (status && remote?.kind === 'api') status.textContent = text;
 };
 let pendingWrite = null;
 function persist() {
@@ -902,65 +931,62 @@ function persist() {
   pendingWrite = setTimeout(push, 700);
 }
 
-/* Database on Vercel: /api/estado keeps one copy per PIN. */
-const pinKey = 'rank-ativo-pin';
-const readPin = () => { try { return localStorage.getItem(pinKey) || ''; } catch { return ''; } };
-async function api(method, pin, data) {
-  const response = await fetch('api/estado', {
+/* Accounts on Vercel: name and password, data saved in the database. */
+const tokenKey = 'rank-ativo-token';
+const nameKey = 'rank-ativo-name';
+const readLocal = key => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
+const writeLocal = (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch {} };
+let account = null;
+async function api(path, method, body, token = readLocal(tokenKey)) {
+  const response = await fetch(path, {
     method,
-    headers: { 'x-pin': pin, ...(data ? { 'content-type': 'application/json' } : {}) },
-    body: data ? JSON.stringify({ data }) : undefined,
+    headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store'
   });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(new Error(body.message || 'Erro no banco'), { code: body.error });
-  return body;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(data.message || 'Erro no servidor'), { code: data.error, status: response.status });
+  return data;
 }
-async function connectDb(pin, announce = false) {
-  const status = get('db-status');
-  setSync('Conectando ao banco…');
-  try {
-    const found = await api('GET', pin);
-    remote = { kind: 'api', set: data => api('PUT', pin, data) };
-    try { localStorage.setItem(pinKey, pin); } catch {}
-    if (found.data) {
-      load(found.data);
-      try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
-      fillKinds();
-      settle(true);
-      applySeeds();
-      checkTitles(true);
-      render();
-      persist();
-      setSync('Salvo no banco');
-      if (announce) toast('Banco conectado', 'Seus dados foram carregados do banco.', 'big');
-    } else {
-      setSync('Enviando seus dados para o banco…');
-      await api('PUT', pin, JSON.parse(JSON.stringify(state)));
-      setSync('Salvo no banco');
-      if (announce) toast('Banco conectado', 'Tudo o que estava neste aparelho foi salvo no banco.', 'big');
-    }
-    renderDb();
-    return true;
-  } catch (error) {
-    remote = null;
-    const text = error.code === 'no_database' ? 'O banco ainda não está ligado ao projeto no Vercel.'
-      : error.code === 'bad_pin' ? error.message
-      : 'Não foi possível conectar ao banco. Salvando neste navegador.';
-    setSync('Salvando neste navegador');
-    if (status) status.textContent = text;
-    renderDb();
-    return false;
+async function startSession(token, name, created) {
+  writeLocal(tokenKey, token);
+  writeLocal(nameKey, name);
+  account = { name };
+  remote = { kind: 'api', set: data => api('api/estado', 'PUT', { data }) };
+  setSync('Carregando sua conta…');
+  const found = created ? { data: null } : await api('api/estado', 'GET');
+  if (found.data) {
+    load(found.data);
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+    fillKinds();
+    settle(true);
+    applySeeds();
+    checkTitles(true);
+    render();
+    persist();
+  } else {
+    await api('api/estado', 'PUT', { data: JSON.parse(JSON.stringify(state)) });
   }
+  setSync('Salvo no banco');
+  renderAccount();
 }
-function renderDb() {
-  const box = get('db-card');
-  if (!box) return;
-  const on = remote?.kind === 'api';
-  get('db-form').hidden = on;
-  get('db-off').hidden = !on;
-  if (on) get('db-status').textContent = get('sync').textContent;
+function renderAccount() {
+  const on = !!account;
+  get('login').hidden = on;
+  document.body.classList.toggle('locked', !on);
+  get('account-name').textContent = on ? account.name : '';
+  get('account-card').hidden = !on;
 }
+function showLogin(message = '') {
+  account = null;
+  remote = null;
+  get('login').hidden = false;
+  document.body.classList.add('locked');
+  get('login-feedback').textContent = message;
+  get('account-card').hidden = true;
+  setTimeout(() => get('login-name').focus(), 50);
+}
+
 function save(changes) {
   Object.assign(state, changes);
   persist();
@@ -969,10 +995,19 @@ async function connect() {
   const claude = window.claude;
   if (!claude?.use) {
     if (location.protocol.startsWith('http')) {
-      get('db-card').hidden = false;
-      const pin = readPin();
-      if (pin) await connectDb(pin);
-      else renderDb();
+      const token = readLocal(tokenKey);
+      if (!token) { showLogin(); return; }
+      try {
+        const me = await api('api/auth', 'GET');
+        await startSession(token, me.name, false);
+      } catch (error) {
+        if (error.status === 401) { writeLocal(tokenKey, ''); showLogin('Sua sessão terminou. Entre de novo.'); }
+        else {
+          account = { name: readLocal(nameKey) || 'você' };
+          renderAccount();
+          setSync('Sem conexão. Salvando neste aparelho.');
+        }
+      }
     }
     return;
   }
@@ -1549,12 +1584,43 @@ function renderHistory() {
       const tag = document.createElement('span');
       tag.className = 'xp-tag';
       tag.textContent = e.legacyName ? '' : `${e.xp > 0 ? '+' : ''}${e.xp} XP`;
-      li.append(dot, what, tag);
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'entry-del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', `Apagar ${strong.textContent} de ${h.textContent}`);
+      del.onclick = () => {
+        if (!del.classList.contains('confirm')) {
+          del.classList.add('confirm');
+          del.textContent = 'Apagar?';
+          setTimeout(() => { del.classList.remove('confirm'); del.textContent = '×'; }, 4000);
+          return;
+        }
+        removeEntry(e);
+      };
+      li.append(dot, what, tag, del);
       ul.append(li);
     }
     section.append(h, ul);
     return section;
   }));
+}
+
+function removeEntry(entry) {
+  const before = state.history;
+  save({ history: before.filter(x => x !== entry) });
+  render();
+  const label = entry.gymName || entry.habitName || entry.exerciseName || activities[entry.kind] || 'Registro';
+  get('undo-text').textContent = `Apagado: ${label}${entry.xp ? ` · ${entry.xp > 0 ? '−' : '+'}${Math.abs(entry.xp)} XP` : ''}`;
+  showUndo(() => { save({ history: before }); render(); });
+}
+let undoTimer = null;
+function showUndo(onUndo) {
+  const bar = get('undo-bar');
+  bar.hidden = false;
+  get('undo-btn').onclick = () => { bar.hidden = true; clearTimeout(undoTimer); onUndo(); toast('Desfeito', 'O registro voltou para o histórico.'); };
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => { bar.hidden = true; }, 7000);
 }
 
 function renderSettings() {
@@ -2769,23 +2835,45 @@ function applySeeds() {
   }
 }
 
-get('db-form').addEventListener('submit', async event => {
+let loginMode = 'login';
+function setLoginMode(mode) {
+  loginMode = mode;
+  for (const b of document.querySelectorAll('[data-login-mode]')) b.setAttribute('aria-selected', String(b.dataset.loginMode === mode));
+  get('login-submit').textContent = mode === 'login' ? 'Entrar' : 'Criar conta';
+  get('login-password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  get('login-hint').textContent = mode === 'login'
+    ? 'Entre com o nome e a senha da sua conta.'
+    : 'Escolha um nome e uma senha. Tudo o que já está neste aparelho vai para a sua conta.';
+  get('login-feedback').textContent = '';
+}
+for (const b of document.querySelectorAll('[data-login-mode]')) b.onclick = () => setLoginMode(b.dataset.loginMode);
+get('login-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const pin = get('db-pin').value.trim();
-  if (pin.length < 4) { get('db-status').textContent = 'O PIN precisa ter pelo menos 4 caracteres.'; return; }
-  const button = event.submitter || get('db-form').querySelector('button');
+  const name = get('login-name').value.trim();
+  const password = get('login-password').value;
+  const fb = get('login-feedback');
+  const button = get('login-submit');
   button.disabled = true;
-  get('db-status').textContent = 'Conectando…';
-  if (await connectDb(pin, true)) get('db-pin').value = '';
+  fb.textContent = loginMode === 'login' ? 'Entrando…' : 'Criando sua conta…';
+  try {
+    const result = await api('api/auth', 'POST', { action: loginMode === 'login' ? 'login' : 'register', name, password }, '');
+    await startSession(result.token, result.name, !!result.created);
+    get('login-password').value = '';
+    toast(result.created ? 'Conta criada' : `Bem-vindo, ${result.name}`, result.created ? 'Seus dados deste aparelho foram salvos na sua conta.' : 'Seus dados foram carregados do banco.', 'big');
+  } catch (error) {
+    fb.textContent = error.code === 'no_database' ? 'O banco ainda não está ligado ao app no Vercel.' : error.message || 'Não foi possível entrar. Tente de novo.';
+  }
   button.disabled = false;
 });
-get('db-sync').onclick = () => { persist(); get('db-status').textContent = 'Salvando…'; };
-get('db-logout').onclick = () => {
-  try { localStorage.removeItem(pinKey); } catch {}
-  remote = null;
+get('account-sync').onclick = () => { persist(); get('account-status').textContent = 'Salvando…'; setTimeout(() => { get('account-status').textContent = get('sync').textContent; }, 1500); };
+get('account-logout').onclick = async () => {
+  clearTimeout(pendingWrite);
+  try { await writing; } catch {}
+  try { await api('api/auth', 'POST', { action: 'logout' }); } catch {}
+  writeLocal(tokenKey, '');
+  writeLocal(nameKey, '');
   setSync('Salvando neste navegador');
-  get('db-status').textContent = 'Desconectado. Os dados continuam no banco e neste aparelho.';
-  renderDb();
+  showLogin('Você saiu da conta.');
 };
 
 get('export').onclick = () => {
