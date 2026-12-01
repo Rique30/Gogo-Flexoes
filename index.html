@@ -164,6 +164,17 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .habit input:checked ~ span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
 .habit input:focus-visible + .check { outline: 2px solid var(--gold); outline-offset: 2px; }
 @keyframes pop { 50% { transform: scale(1.18); } }
+.habits-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.habit-form { display: grid; gap: .6rem; padding: .85rem; border-radius: 10px; background: var(--surface-2); border: 1px dashed var(--line-strong); }
+.habit-form .row-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.habit-days-note { font-size: .78rem; color: var(--muted); }
+.habit-rows { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.habit-row { display: grid; gap: .45rem; padding: .65rem .75rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.habit-row-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-weight: 700; }
+.habit-row-top span { min-width: 0; overflow-wrap: anywhere; }
+.day-toggles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day-toggles button { padding: .4rem 0; border-radius: 7px; font-size: .72rem; font-weight: 800; background: #0f0808; color: var(--muted); border: 1px solid var(--line); min-width: 0; }
+.day-toggles button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
 .empty { color: var(--muted); padding: .9rem; border: 1px dashed var(--line-strong); border-radius: 10px; font-size: .9rem; }
 
 /* Journey */
@@ -484,8 +495,16 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
       <div class="stack">
         <div class="stack" id="missions"></div>
         <section class="card stack" aria-labelledby="habits-title">
-          <h3 id="habits-title">Hábitos de hoje</h3>
+          <div class="habits-head"><h3 id="habits-title">Hábitos de hoje</h3><button type="button" class="ghost small" id="habit-new">+ Novo hábito</button></div>
+          <form id="habit-quick" class="habit-form" hidden>
+            <label for="habit-quick-name">Nome do hábito</label>
+            <input id="habit-quick-name" type="text" maxlength="60" required placeholder="Ex.: Meditar 5 min">
+            <div><p class="habit-days-note" id="habit-quick-label">Em quais dias?</p><div class="day-toggles" id="habit-quick-days" role="group" aria-labelledby="habit-quick-label"></div></div>
+            <p id="habit-quick-feedback" class="field-note" role="status"></p>
+            <div class="row-btns"><button type="submit">Criar hábito</button><button type="button" class="ghost" id="habit-quick-cancel">Cancelar</button></div>
+          </form>
           <ul class="habits" id="habits-today"></ul>
+          <p class="habit-days-note" id="habits-off"></p>
         </section>
       </div>
       <section class="card" id="registro" aria-labelledby="register-title">
@@ -672,12 +691,13 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
       <section class="card stack" aria-labelledby="hab-title">
         <h3 id="hab-title">Meus hábitos</h3>
         <form id="custom-habit">
-          <label for="habit-name">Novo hábito diário</label>
+          <label for="habit-name">Novo hábito</label>
           <input id="habit-name" type="text" maxlength="60" required placeholder="Ex.: Ler 10 páginas">
           <button type="submit">Adicionar hábito</button>
           <p id="habit-feedback" class="field-note" role="status"></p>
         </form>
-        <ul class="chips" id="habit-list"></ul>
+        <p class="field-note">Toque nos dias para escolher quando cada hábito vale. Um hábito só conta para a jornada nos dias marcados.</p>
+        <ul class="habit-rows" id="habit-list"></ul>
       </section>
     </div>
     <section class="card stack" aria-labelledby="backup-title">
@@ -791,6 +811,7 @@ const state = {
   activeTitle: null,
   appliedSeeds: [],
   habits: [],
+  habitMeta: {},
   journeyStart: localDate(),
   hardMode: false,
   hardModeSince: null,
@@ -806,6 +827,7 @@ function load(data) {
   if (Array.isArray(data.history)) state.history = data.history;
   if (Array.isArray(data.customExercises)) state.customExercises = data.customExercises;
   if (Array.isArray(data.habits)) state.habits = data.habits;
+  state.habitMeta = data.habitMeta && typeof data.habitMeta === 'object' ? data.habitMeta : {};
   if (Array.isArray(data.workouts)) state.workouts = data.workouts.filter(w => w && typeof w.name === 'string' && Array.isArray(w.days) && Array.isArray(w.exercises));
   if (data.runPlan && Array.isArray(data.runPlan.days) && data.runPlan.km > 0) state.runPlan = data.runPlan;
   if (Array.isArray(data.gymExercises)) state.gymExercises = data.gymExercises.filter(g => g && typeof g.name === 'string');
@@ -932,9 +954,17 @@ function progressFor(kind, date) {
     .reduce((total, e) => total + Math.round(e.amount * 100), 0) / 100;
 }
 const habitDone = (name, date) => state.history.some(e => e.kind === 'habit' && e.habitName === name && e.date === date);
+const weekIdx = date => (parseDate(date).getDay() + 6) % 7;
+const habitDays = name => state.habitMeta[name]?.days || [0, 1, 2, 3, 4, 5, 6];
+function habitDue(name, date) {
+  const meta = state.habitMeta[name];
+  if (meta?.since && date < meta.since) return false;
+  return habitDays(name).includes(weekIdx(date));
+}
+const habitDaysText = name => habitDays(name).length === 7 ? 'Todo dia' : listPt(habitDays(name).map(d => dayShort[d]));
 function dayComplete(date) {
   return missions.every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date))
-    && state.habits.every(name => habitDone(name, date));
+    && state.habits.every(name => !habitDue(name, date) || habitDone(name, date));
 }
 const totalXp = () => Math.max(0, state.history.reduce((sum, e) => sum + e.xp, 0));
 function standing(xp = totalXp()) {
@@ -1146,7 +1176,7 @@ function renderHome() {
       const amount = progressFor(kind, today);
       return { name: activities[kind], detail: `${quantity(kind, Math.min(amount, goal))} de ${quantity(kind, goal)}`, done: amount >= goal };
     }),
-    ...state.habits.map(name => ({ name, detail: 'Hábito diário', done: habitDone(name, today) }))
+    ...state.habits.filter(name => habitDue(name, today)).map(name => ({ name, detail: `Hábito · ${habitDaysText(name)}`, done: habitDone(name, today) }))
   ];
   const doneCount = items.filter(i => i.done).length;
   get('today-pill').textContent = `${doneCount} de ${items.length}`;
@@ -1276,13 +1306,16 @@ function renderMissions() {
   }));
 
   const list = get('habits-today');
-  if (!state.habits.length) {
+  const dueToday = state.habits.filter(name => habitDue(name, today));
+  const offToday = state.habits.filter(name => !habitDue(name, today));
+  get('habits-off').textContent = offToday.length ? `Hoje não precisa: ${listPt(offToday)}.` : '';
+  if (!dueToday.length) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.innerHTML = 'Nenhum hábito ainda. Crie um em <a href="#ajustes" style="color:var(--gold)">Ajustes</a>.';
+    li.textContent = state.habits.length ? 'Nenhum hábito marcado para hoje.' : 'Nenhum hábito ainda. Toque em + Novo hábito para criar.';
     list.replaceChildren(li);
   } else {
-    list.replaceChildren(...state.habits.map(name => {
+    list.replaceChildren(...dueToday.map(name => {
       const li = document.createElement('li');
       const label = document.createElement('label');
       label.className = 'habit';
@@ -1295,6 +1328,12 @@ function renderMissions() {
       check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
       const text = document.createElement('span');
       text.textContent = name;
+      if (habitDays(name).length < 7) {
+        const days = document.createElement('small');
+        days.className = 'muted';
+        days.textContent = ` · ${habitDaysText(name)}`;
+        text.append(days);
+      }
       const xp = document.createElement('small');
       xp.className = 'muted';
       xp.style.marginLeft = 'auto';
@@ -1415,10 +1454,82 @@ function renderSettings() {
     fillKinds();
     render();
   }, 'Remover exercício')));
-  get('habit-list').replaceChildren(...state.habits.map(name => chip(name, () => {
-    save({ habits: state.habits.filter(n => n !== name) });
-    render();
-  }, 'Remover hábito')));
+  get('habit-list').replaceChildren(...state.habits.map(name => {
+    const li = document.createElement('li');
+    li.className = 'habit-row';
+    const top = document.createElement('div');
+    top.className = 'habit-row-top';
+    const label = document.createElement('span');
+    label.textContent = name;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'icon-btn';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', `Remover hábito ${name}`);
+    remove.onclick = () => {
+      const habitMeta = { ...state.habitMeta };
+      delete habitMeta[name];
+      save({ habits: state.habits.filter(n => n !== name), habitMeta });
+      render();
+    };
+    top.append(label, remove);
+    const toggles = dayToggles(habitDays(name), days => {
+      save({ habitMeta: { ...state.habitMeta, [name]: { ...state.habitMeta[name], days } } });
+      render();
+    }, name);
+    li.append(top, toggles);
+    return li;
+  }));
+}
+
+function dayToggles(selected, onChange, name = '') {
+  const box = document.createElement('div');
+  box.className = 'day-toggles';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', name ? `Dias de ${name}` : 'Dias da semana');
+  let days = [...selected];
+  dayShort.forEach((label, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.title = weekdayNames[idx];
+    b.setAttribute('aria-pressed', String(days.includes(idx)));
+    b.onclick = () => {
+      const next = days.includes(idx) ? days.filter(d => d !== idx) : [...days, idx].sort((a, c) => a - c);
+      if (!next.length) return;
+      days = next;
+      b.setAttribute('aria-pressed', String(days.includes(idx)));
+      onChange(days);
+    };
+    box.append(b);
+  });
+  return box;
+}
+
+function addHabit(name, days, fb) {
+  if (!name) { fb.textContent = 'Digite o nome do hábito.'; return false; }
+  if (nameTaken(name, state.habits)) { fb.textContent = 'Esse hábito já existe.'; return false; }
+  const meta = { since: localDate() };
+  if (days && days.length < 7) meta.days = days;
+  save({ habits: [...state.habits, name], habitMeta: { ...state.habitMeta, [name]: meta } });
+  fb.textContent = `${name} foi criado · ${habitDaysText(name)}.`;
+  render();
+  return true;
+}
+
+let quickDays = [0, 1, 2, 3, 4, 5, 6];
+function openHabitQuick() {
+  quickDays = [0, 1, 2, 3, 4, 5, 6];
+  get('habit-quick-days').replaceChildren(...dayToggles(quickDays, d => { quickDays = d; }).children);
+  get('habit-quick-feedback').textContent = '';
+  get('habit-quick').hidden = false;
+  get('habit-new').hidden = true;
+  get('habit-quick-name').focus();
+}
+function closeHabitQuick() {
+  get('habit-quick').hidden = true;
+  get('habit-new').hidden = false;
+  get('habit-quick-name').value = '';
 }
 
 function weekDates() {
@@ -2286,12 +2397,18 @@ get('custom-habit').addEventListener('submit', event => {
   const input = get('habit-name');
   const name = input.value.trim();
   const fb = get('habit-feedback');
-  if (!name) { fb.textContent = 'Digite o nome do hábito.'; return; }
-  if (nameTaken(name, state.habits)) { fb.textContent = 'Esse hábito já existe.'; return; }
-  save({ habits: [...state.habits, name] });
-  input.value = '';
-  fb.textContent = `${name} foi adicionado aos hábitos de hoje.`;
-  render();
+  if (addHabit(name, null, fb)) input.value = '';
+});
+get('habit-new').onclick = openHabitQuick;
+get('habit-quick-cancel').onclick = closeHabitQuick;
+get('habit-quick').addEventListener('submit', event => {
+  event.preventDefault();
+  const fb = get('habit-quick-feedback');
+  const name = get('habit-quick-name').value.trim();
+  if (addHabit(name, quickDays, fb)) {
+    toast('Hábito criado', `${name} · ${habitDaysText(name)}`);
+    closeHabitQuick();
+  }
 });
 
 get('gym-group').replaceChildren(...Object.entries(groups).map(([k, v]) => new Option(v, k)));
@@ -2464,7 +2581,8 @@ const seeds = [
   { id: 'quinta-cardio-2026-12-01', title: 'Cardio na quinta', message: 'Quinta agora termina com 20 min de esteira ou bike.', removeWorkouts: ['Quinta — Ombros + Braços + Abd'], data: {"history": [], "gymExercises": [{"name": "Cardio 20 min (Esteira ou Bike)", "group": "outros", "target": 1}], "workouts": [{"name": "Quinta — Ombros + Braços + Abd", "days": [3], "exercises": ["Desenvolvimento com Halteres", "Elevação Lateral com Halteres", "Crucifixo Inverso na Máquina", "Rosca Alternada com Halteres", "Rosca Martelo", "Tríceps Francês com Halter", "Abdominal Infra na Paralela", "Cardio 20 min (Esteira ou Bike)"]}]} },
   { id: 'semana-2026-11-23', title: 'Semana de 23 a 29/11', message: 'Pernas (25), corrida de 5,1 km (26), 30 flexões e 50 abdominais (27), ombros e braços (28) e corrida de 5,07 km (29).', data: {"history": [{"kind": "gym", "gymName": "Agachamento no Smith", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Leg Press 45°", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Extensora na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Stiff com Barra", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Mesa Flexora", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Elevação Pélvica na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Panturrilha em Pé na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "running", "amount": 5.1, "date": "2026-11-26"}, {"kind": "pushups", "amount": 30, "date": "2026-11-27"}, {"kind": "situps", "amount": 50, "date": "2026-11-27"}, {"kind": "gym", "gymName": "Desenvolvimento com Halteres", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Elevação Lateral com Halteres", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Crucifixo Inverso na Máquina", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Rosca Alternada com Halteres", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Rosca Martelo", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Tríceps Francês com Halter", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Abdominal Infra na Paralela", "group": "core", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "running", "amount": 5.07, "date": "2026-11-29"}]} },
   { id: 'flexoes-abd-2026-11-30', title: 'Flexões e abdominais', message: '30 flexões e 50 abdominais em todos os dias de 23 a 30/11, e a corrida de 5 km do dia 30.', data: {"history": [{"kind": "pushups", "amount": 30, "date": "2026-11-23"}, {"kind": "situps", "amount": 50, "date": "2026-11-23"}, {"kind": "pushups", "amount": 30, "date": "2026-11-24"}, {"kind": "situps", "amount": 50, "date": "2026-11-24"}, {"kind": "pushups", "amount": 30, "date": "2026-11-25"}, {"kind": "situps", "amount": 50, "date": "2026-11-25"}, {"kind": "pushups", "amount": 30, "date": "2026-11-26"}, {"kind": "situps", "amount": 50, "date": "2026-11-26"}, {"kind": "pushups", "amount": 30, "date": "2026-11-28"}, {"kind": "situps", "amount": 50, "date": "2026-11-28"}, {"kind": "pushups", "amount": 30, "date": "2026-11-29"}, {"kind": "situps", "amount": 50, "date": "2026-11-29"}, {"kind": "pushups", "amount": 30, "date": "2026-11-30"}, {"kind": "situps", "amount": 50, "date": "2026-11-30"}, {"kind": "running", "amount": 5, "date": "2026-11-30"}]} },
-  { id: 'estudos-2026-12-01', title: 'Hábito: Estudar', message: 'Estudos de segunda (30/11) e terça (01/12) marcados. Disciplina subiu.', addHabits: ['Estudar'], data: {"history": [{"kind": "habit", "habitName": "Estudar", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Estudar", "date": "2026-12-01", "xp": 15}]} }
+  { id: 'estudos-2026-12-01', title: 'Hábito: Estudar', message: 'Estudos de segunda (30/11) e terça (01/12) marcados. Disciplina subiu.', addHabits: ['Estudar'], data: {"history": [{"kind": "habit", "habitName": "Estudar", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Estudar", "date": "2026-12-01", "xp": 15}]} },
+  { id: 'habitos-2026-12-01', title: 'Hábitos novos', message: 'Água, sono, whey e creatina, acordar cedo, deveres de casa e leitura. Estudar vale na segunda e na terça.', addHabits: ["Beber 2 L de água", "Dormir 7 h", "Tomar whey e creatina", "Acordar cedo", "Fazer os deveres de casa", "Ler"], habitMeta: {"Beber 2 L de água": {"since": "2026-12-01"}, "Dormir 7 h": {"since": "2026-12-01"}, "Tomar whey e creatina": {"since": "2026-12-01"}, "Acordar cedo": {"since": "2026-12-01"}, "Fazer os deveres de casa": {"since": "2026-12-01"}, "Ler": {"since": "2026-12-01"}, "Estudar": {"since": "2026-11-30", "days": [0, 1]}}, overrideMeta: true, data: { history: [] } }
 ];
 function applySeeds() {
   const applied = Array.isArray(state.appliedSeeds) ? state.appliedSeeds : [];
@@ -2472,6 +2590,7 @@ function applySeeds() {
     if (applied.includes(seed.id)) continue;
     const before = standing();
     if (seed.addHabits) state.habits = [...state.habits, ...seed.addHabits.filter(n => !nameTaken(n, state.habits))];
+    if (seed.habitMeta) state.habitMeta = { ...seed.habitMeta, ...state.habitMeta, ...(seed.overrideMeta ? seed.habitMeta : {}) };
     if (seed.removeWorkouts) state.workouts = state.workouts.filter(w => !seed.removeWorkouts.includes(w.name));
     if (seed.removeExercises) {
       const inPlans = new Set([...state.workouts, ...seed.data.workouts].flatMap(w => w.exercises));
@@ -2480,7 +2599,7 @@ function applySeeds() {
     }
     const r = mergeRecords(seed.data, { appliedSeeds: [...applied, seed.id] });
     applied.push(seed.id);
-    if (r && (r.added || r.plans)) {
+    if (r && (r.added || r.plans || seed.addHabits)) {
       toast(seed.title, seed.message || `${r.added} ${r.added === 1 ? 'registro adicionado' : 'registros adicionados'} à academia de segunda e terça.`, 'big');
       celebrate(before);
     }
