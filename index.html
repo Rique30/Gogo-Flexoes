@@ -232,6 +232,7 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .entry.penalty .dot { background: var(--ember-soft); color: var(--ember); }
 .entry .what { flex: 1; min-width: 0; }
 .entry .what small { display: block; color: var(--muted); font-size: .8rem; }
+.entry .xp-tag.pending { color: var(--muted); font-size: .8rem; font-weight: 700; text-align: right; }
 .entry .xp-tag { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
 .entry.penalty .xp-tag { color: var(--ember); }
 textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMono-Regular", Menlo, monospace; background: #0f0808; color: var(--text); border: 1px solid var(--line-strong); border-radius: 10px; padding: .75rem; }
@@ -412,6 +413,48 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .title-card p { color: var(--muted); font-size: .84rem; }
 .title-card .t-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
+/* History delete and undo */
+.entry-del { flex: none; min-width: 30px; height: 30px; padding: 0 .45rem; border-radius: 8px; background: transparent; color: var(--muted); border: 1px solid transparent; font-size: 1rem; font-weight: 700; }
+.entry-del:hover { color: var(--ember); background: var(--ember-soft); }
+.entry-del.confirm { background: var(--ember); color: #fff3e6; font-size: .75rem; }
+.undo-bar { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: .8rem; padding: .55rem .6rem .55rem 1rem; border-radius: 12px; background: #1e1010; border: 1px solid var(--gold); box-shadow: 0 18px 40px -18px #000; font-weight: 700; width: max-content; max-width: calc(100vw - 32px); }
+@media (min-width: 761px) { .undo-bar { bottom: 24px; } }
+
+/* Medals */
+.medal-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem 1.2rem; border-radius: var(--radius); background: linear-gradient(120deg, color-mix(in srgb, var(--medal, var(--gold)) 16%, var(--surface)), var(--surface) 65%); border: 1px solid color-mix(in srgb, var(--medal, var(--gold)) 45%, transparent); }
+.medal-card h2 { margin: .1rem 0 .15rem; }
+.medal-card .bar { margin-top: .35rem; }
+.medal-card .bar > i { background: linear-gradient(90deg, var(--medal, var(--gold)), #f6ecd9); }
+.medal-img { display: block; width: 104px; height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)) drop-shadow(0 0 10px color-mix(in srgb, var(--medal, var(--gold)) 35%, transparent)); }
+.medal-info { min-width: 0; display: grid; gap: .1rem; }
+.medal-link { justify-self: start; margin-top: .45rem; color: var(--gold); font-weight: 700; font-size: .85rem; }
+.medals { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.medal { position: relative; display: grid; justify-items: center; gap: .35rem; text-align: center; padding: 1rem .8rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); animation: enter .4s var(--ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.medal .medal-img { width: 92px; }
+.medal strong { font-family: var(--font-display); font-size: 1.05rem; }
+.medal .tier { font-size: .68rem; font-weight: 800; letter-spacing: .14em; color: var(--medal); }
+.medal p { color: var(--muted); font-size: .78rem; }
+.medal.current { border-color: var(--medal); box-shadow: 0 0 0 1px var(--medal), 0 14px 40px -24px var(--medal); }
+.medal.locked .medal-img { filter: grayscale(1) brightness(.45); opacity: .7; }
+.medal.locked strong, .medal.locked .tier { color: var(--muted); }
+.medal .state { font-size: .7rem; font-weight: 800; padding: .15rem .55rem; border-radius: 99px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.medal.earned .state { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+.power-section-title { font-family: var(--font-display); font-size: 1.3rem; margin-top: .5rem; }
+.account-medal { display: flex; align-items: center; gap: .7rem; font-weight: 700; }
+.account-medal .medal-img { width: 52px; }
+@media (max-width: 420px) { .medal-card { grid-template-columns: 84px minmax(0, 1fr); padding: .9rem; } .medal-card .medal-img { width: 84px; } }
+
+/* Login */
+body.locked { overflow: hidden; }
+.login { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(120% 80% at 50% 0%, #4f1016, var(--bg) 70%); overflow-y: auto; }
+.login-box { width: min(100%, 380px); display: grid; gap: .6rem; padding: 1.5rem; border-radius: calc(var(--radius) + 4px); background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line-strong); box-shadow: 0 30px 80px -30px #000; animation: enter .45s var(--ease); }
+.login-logo { justify-self: center; border-radius: 22px; box-shadow: 0 0 28px rgba(224, 51, 60, .45); }
+.login-box h1 { font-family: var(--font-display); font-size: 1.5rem; text-align: center; color: var(--gold); margin-bottom: .3rem; }
+.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #0f0808; border: 1px solid var(--line); }
+.login-tabs button { padding: .55rem; background: transparent; color: var(--muted); border-radius: 9px; }
+.login-tabs button[aria-selected="true"] { background: var(--gold); color: var(--on-gold); }
+.login-box button[type=submit] { margin-top: .3rem; }
+
 /* Toast */
 .toasts { position: fixed; z-index: 40; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: grid; gap: .5rem; width: min(92vw, 380px); pointer-events: none; }
 @media (min-width: 761px) { .toasts { bottom: auto; top: calc(80px + env(safe-area-inset-top, 0px)); } }
@@ -470,6 +513,18 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
         </div>
       </div>
     </div>
+
+    <section class="medal-card" id="medal-home" aria-labelledby="medal-home-title">
+      <img id="medal-home-img" class="medal-img" src="medals/bronze.webp" width="104" height="120" alt="">
+      <div class="medal-info">
+        <p class="eyebrow">Medalhão de aventureiro</p>
+        <h2 id="medal-home-title">Bronze</h2>
+        <p class="muted" id="medal-home-desc"></p>
+        <div class="xp-row"><span id="medal-home-next"></span></div>
+        <div class="bar thin" id="medal-home-bar"><i></i></div>
+        <a class="medal-link" href="#aneis">Ver todos os medalhões</a>
+      </div>
+    </section>
 
     <dl class="stats" id="attributes"></dl>
 
@@ -640,9 +695,15 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
   <!-- ANÉIS -->
   <section class="panel" id="aneis" aria-labelledby="rings-title" hidden>
     <div class="panel-head">
-      <div><p class="eyebrow">Progressão</p><h2 id="rings-title">Os seis anéis do núcleo</h2></div>
+      <div><p class="eyebrow">Progressão</p><h2 id="rings-title">Medalhões e anéis</h2></div>
       <p>Como um Despertado, você forma anéis no seu núcleo de mana: do Bronze ao Diamante. São 100 níveis; cada um pede um pouco mais de XP que o anterior (de 100 a 590 XP). No 6º Anel começam os Graus.</p>
     </div>
+    <section class="power-section" aria-labelledby="medals-title">
+      <h3 id="medals-title">Medalhões dos Aventureiros</h3>
+      <p class="section-note">Os medalhões mostram sua classificação entre aventureiros, caçadores e exploradores. Cada um acompanha um anel do núcleo: ao formar um novo anel, você recebe o medalhão dele.</p>
+      <div class="medals" id="medals"></div>
+    </section>
+    <h3 class="power-section-title">Anéis do núcleo</h3>
     <ol class="ladder" id="ladder"></ol>
   </section>
 
@@ -707,19 +768,15 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
         <ul class="habit-rows" id="habit-list"></ul>
       </section>
     </div>
-    <section class="card stack" id="db-card" aria-labelledby="db-title" hidden>
-      <h3 id="db-title">Sincronizar com o banco</h3>
-      <p class="muted">Salve seus dados no banco para ver o mesmo progresso no celular, no computador ou em outro navegador. Use o mesmo PIN em todos os aparelhos. Na primeira vez, tudo o que está neste aparelho é enviado para o banco.</p>
-      <form id="db-form">
-        <label for="db-pin">Seu PIN (mínimo 4 caracteres; quanto mais longo, mais seguro)</label>
-        <input id="db-pin" type="password" minlength="4" maxlength="64" required autocomplete="current-password" placeholder="Ex.: sombras2026">
-        <button type="submit" style="justify-self:start">Conectar ao banco</button>
-      </form>
-      <div id="db-off" class="row-btns" style="display:flex;flex-wrap:wrap;gap:.5rem" hidden>
-        <button type="button" class="ghost" id="db-sync">Salvar agora</button>
-        <button type="button" class="ghost" id="db-logout">Desconectar deste aparelho</button>
+    <section class="card stack" id="account-card" aria-labelledby="account-title" hidden>
+      <h3 id="account-title">Sua conta</h3>
+      <div class="account-medal"><img id="account-medal" class="medal-img" src="medals/bronze.webp" width="52" height="60" alt=""><span id="account-medal-text"></span></div>
+      <p class="muted">Conectado como <strong id="account-name"></strong>. Seus dados são salvos no banco e aparecem em qualquer aparelho em que você entrar com esse nome e senha.</p>
+      <div class="row-btns" style="display:flex;flex-wrap:wrap;gap:.5rem">
+        <button type="button" class="ghost" id="account-sync">Salvar agora</button>
+        <button type="button" class="ghost" id="account-logout">Sair da conta</button>
       </div>
-      <p id="db-status" class="field-note" role="status"></p>
+      <p id="account-status" class="field-note" role="status"></p>
     </section>
     <section class="card stack" aria-labelledby="backup-title">
       <h3 id="backup-title">Backup</h3>
@@ -739,7 +796,25 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 </main>
 
 <nav class="bottom-nav" aria-label="Seções" data-nav></nav>
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="login-title" hidden>
+  <form class="login-box" id="login-form">
+    <img src="icons/icon-192.png" width="88" height="88" alt="" class="login-logo">
+    <h1 id="login-title">Sombras do Destino</h1>
+    <div class="login-tabs" role="tablist">
+      <button type="button" role="tab" data-login-mode="login" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" data-login-mode="register" aria-selected="false">Criar conta</button>
+    </div>
+    <p class="field-note" id="login-hint">Entre com o nome e a senha da sua conta.</p>
+    <label for="login-name">Nome</label>
+    <input id="login-name" type="text" maxlength="30" required autocomplete="username" autocapitalize="none" placeholder="Seu nome de usuário">
+    <label for="login-password">Senha</label>
+    <input id="login-password" type="password" minlength="6" maxlength="200" required autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+    <button type="submit" id="login-submit">Entrar</button>
+    <p class="field-note" id="login-feedback" role="status"></p>
+  </form>
+</div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="undo-bar" id="undo-bar" role="status" hidden><span id="undo-text">Registro apagado</span><button type="button" class="small" id="undo-btn">Desfazer</button></div>
 
 <script>
 'use strict';
@@ -880,8 +955,6 @@ let remote = null;
 let writing = Promise.resolve();
 const setSync = text => {
   get('sync').textContent = text;
-  const status = get('db-status');
-  if (status && remote?.kind === 'api') status.textContent = text;
 };
 let pendingWrite = null;
 function persist() {
@@ -902,65 +975,62 @@ function persist() {
   pendingWrite = setTimeout(push, 700);
 }
 
-/* Database on Vercel: /api/estado keeps one copy per PIN. */
-const pinKey = 'rank-ativo-pin';
-const readPin = () => { try { return localStorage.getItem(pinKey) || ''; } catch { return ''; } };
-async function api(method, pin, data) {
-  const response = await fetch('api/estado', {
+/* Accounts on Vercel: name and password, data saved in the database. */
+const tokenKey = 'rank-ativo-token';
+const nameKey = 'rank-ativo-name';
+const readLocal = key => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
+const writeLocal = (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch {} };
+let account = null;
+async function api(path, method, body, token = readLocal(tokenKey)) {
+  const response = await fetch(path, {
     method,
-    headers: { 'x-pin': pin, ...(data ? { 'content-type': 'application/json' } : {}) },
-    body: data ? JSON.stringify({ data }) : undefined,
+    headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
     cache: 'no-store'
   });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(new Error(body.message || 'Erro no banco'), { code: body.error });
-  return body;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(data.message || 'Erro no servidor'), { code: data.error, status: response.status });
+  return data;
 }
-async function connectDb(pin, announce = false) {
-  const status = get('db-status');
-  setSync('Conectando ao banco…');
-  try {
-    const found = await api('GET', pin);
-    remote = { kind: 'api', set: data => api('PUT', pin, data) };
-    try { localStorage.setItem(pinKey, pin); } catch {}
-    if (found.data) {
-      load(found.data);
-      try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
-      fillKinds();
-      settle(true);
-      applySeeds();
-      checkTitles(true);
-      render();
-      persist();
-      setSync('Salvo no banco');
-      if (announce) toast('Banco conectado', 'Seus dados foram carregados do banco.', 'big');
-    } else {
-      setSync('Enviando seus dados para o banco…');
-      await api('PUT', pin, JSON.parse(JSON.stringify(state)));
-      setSync('Salvo no banco');
-      if (announce) toast('Banco conectado', 'Tudo o que estava neste aparelho foi salvo no banco.', 'big');
-    }
-    renderDb();
-    return true;
-  } catch (error) {
-    remote = null;
-    const text = error.code === 'no_database' ? 'O banco ainda não está ligado ao projeto no Vercel.'
-      : error.code === 'bad_pin' ? error.message
-      : 'Não foi possível conectar ao banco. Salvando neste navegador.';
-    setSync('Salvando neste navegador');
-    if (status) status.textContent = text;
-    renderDb();
-    return false;
+async function startSession(token, name, created) {
+  writeLocal(tokenKey, token);
+  writeLocal(nameKey, name);
+  account = { name };
+  remote = { kind: 'api', set: data => api('api/estado', 'PUT', { data }) };
+  setSync('Carregando sua conta…');
+  const found = created ? { data: null } : await api('api/estado', 'GET');
+  if (found.data) {
+    load(found.data);
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+    fillKinds();
+    settle(true);
+    applySeeds();
+    checkTitles(true);
+    render();
+    persist();
+  } else {
+    await api('api/estado', 'PUT', { data: JSON.parse(JSON.stringify(state)) });
   }
+  setSync('Salvo no banco');
+  renderAccount();
 }
-function renderDb() {
-  const box = get('db-card');
-  if (!box) return;
-  const on = remote?.kind === 'api';
-  get('db-form').hidden = on;
-  get('db-off').hidden = !on;
-  if (on) get('db-status').textContent = get('sync').textContent;
+function renderAccount() {
+  const on = !!account;
+  get('login').hidden = on;
+  document.body.classList.toggle('locked', !on);
+  get('account-name').textContent = on ? account.name : '';
+  get('account-card').hidden = !on;
 }
+function showLogin(message = '') {
+  account = null;
+  remote = null;
+  get('login').hidden = false;
+  document.body.classList.add('locked');
+  get('login-feedback').textContent = message;
+  get('account-card').hidden = true;
+  setTimeout(() => get('login-name').focus(), 50);
+}
+
 function save(changes) {
   Object.assign(state, changes);
   persist();
@@ -969,10 +1039,19 @@ async function connect() {
   const claude = window.claude;
   if (!claude?.use) {
     if (location.protocol.startsWith('http')) {
-      get('db-card').hidden = false;
-      const pin = readPin();
-      if (pin) await connectDb(pin);
-      else renderDb();
+      const token = readLocal(tokenKey);
+      if (!token) { showLogin(); return; }
+      try {
+        const me = await api('api/auth', 'GET');
+        await startSession(token, me.name, false);
+      } catch (error) {
+        if (error.status === 401) { writeLocal(tokenKey, ''); showLogin('Sua sessão terminou. Entre de novo.'); }
+        else {
+          account = { name: readLocal(nameKey) || 'você' };
+          renderAccount();
+          setSync('Sem conexão. Salvando neste aparelho.');
+        }
+      }
     }
     return;
   }
@@ -1031,6 +1110,64 @@ const ringInfo = [
   { metal: 'Diamante', stage: 'Ápice Convencional', color: '#bfe3ff', lore: 'O limite que a maioria acredita ser intransponível. Aqui começam os Graus.' }
 ];
 const ordinal = ring => `${ring + 1}º Anel`;
+const medals = [
+  { file: 'bronze', name: 'Bronze', tier: 'I', color: '#c98a5a', desc: 'Aventureiros iniciantes, que estão começando sua jornada.' },
+  { file: 'prata', name: 'Prata', tier: 'II', color: '#c9ccd6', desc: 'Aventureiros com experiência em combate e exploração.' },
+  { file: 'ouro', name: 'Ouro', tier: 'III', color: '#e6b84f', desc: 'Aventureiros reconhecidos por suas habilidades e conquistas.' },
+  { file: 'platina', name: 'Platina', tier: 'IV', color: '#a9d6dc', desc: 'Aventureiros veteranos, capazes de enfrentar grandes desafios.' },
+  { file: 'mithril', name: 'Mithril', tier: 'V', color: '#8fb8f0', desc: 'Aventureiros de elite, com habilidades excepcionais.' },
+  { file: 'diamante', name: 'Diamante', tier: 'VI', color: '#bfe3ff', desc: 'O patamar máximo da classificação convencional, reservado a feitos extraordinários.' }
+];
+const medalSrc = i => `medals/${medals[i].file}.webp`;
+function renderMedals() {
+  const { xp, ring, max } = standing();
+  const m = medals[ring];
+  const home = get('medal-home');
+  home.style.setProperty('--medal', m.color);
+  get('medal-home-img').src = medalSrc(ring);
+  get('medal-home-img').alt = `Medalhão de ${m.name}`;
+  get('medal-home-title').textContent = `${m.name} · Nível ${m.tier}`;
+  get('medal-home-desc').textContent = m.desc;
+  const last = ring === medals.length - 1;
+  const frac = last ? 1 : Math.min(1, (xp - ringStartXp(ring)) / (ringEndXp(ring) - ringStartXp(ring)));
+  get('medal-home-next').textContent = last
+    ? (max ? 'Classificação máxima alcançada' : 'Classificação máxima dos aventureiros')
+    : `${fmt(ringEndXp(ring) - xp)} XP para o medalhão de ${medals[ring + 1].name} (nível ${ringStarts[ring + 1]})`;
+  get('medal-home-bar').firstElementChild.style.width = `${frac * 100}%`;
+  const acc = get('account-medal');
+  if (acc) {
+    acc.src = medalSrc(ring);
+    acc.alt = `Medalhão de ${m.name}`;
+    acc.style.setProperty('--medal', m.color);
+    get('account-medal-text').textContent = `Medalhão de ${m.name} · Nível ${m.tier}`;
+  }
+  get('medals').replaceChildren(...medals.map((md, i) => {
+    const card = document.createElement('article');
+    const earned = i <= ring;
+    card.className = `medal${earned ? ' earned' : ' locked'}${i === ring ? ' current' : ''}`;
+    card.style.setProperty('--medal', md.color);
+    card.style.setProperty('--i', i);
+    const img = document.createElement('img');
+    img.className = 'medal-img';
+    img.src = medalSrc(i);
+    img.width = 92;
+    img.height = 106;
+    img.loading = 'lazy';
+    img.alt = `Medalhão de ${md.name}${earned ? '' : ' (bloqueado)'}`;
+    const tier = document.createElement('span');
+    tier.className = 'tier';
+    tier.textContent = `NÍVEL ${md.tier}`;
+    const name = document.createElement('strong');
+    name.textContent = md.name;
+    const desc = document.createElement('p');
+    desc.textContent = md.desc;
+    const st = document.createElement('span');
+    st.className = 'state';
+    st.textContent = i === ring ? 'Atual' : earned ? 'Conquistado' : `Bloqueado · nível ${ringStarts[i]}`;
+    card.append(img, tier, name, desc, st);
+    return card;
+  }));
+}
 function grade(level) {
   if (level < 85) return '';
   if (level >= 100) return 'Soberano';
@@ -1153,6 +1290,7 @@ function celebrate(before) {
   const after = standing();
   if (after.max && !before.max) toast('Nível 100', 'Você chegou ao nível máximo. As sombras se curvam a você.', 'big');
   else if (after.ring > before.ring) toast(`${ordinal(after.ring)} — ${ringInfo[after.ring].metal}`, `${ringInfo[after.ring].stage}. ${ringInfo[after.ring].lore}`, 'big');
+  if (after.ring > before.ring) toast(`Medalhão de ${medals[after.ring].name} conquistado`, `Nível ${medals[after.ring].tier} · ${medals[after.ring].desc}`, 'big');
   else if (grade(after.level) !== grade(before.level)) toast(`6º Anel — ${grade(after.level)}`, `Nível ${after.level}. Você avança dentro do Ápice Convencional.`, 'big');
   else if (after.level > before.level) toast(`Nível ${after.level}`, `Você subiu de nível no ${ordinal(after.ring)} — ${ringInfo[after.ring].metal}.`, 'big');
   for (const a of abilities) {
@@ -1228,6 +1366,7 @@ function checkTitles(quiet) {
 
 /* Rendering */
 function renderHome() {
+  renderMedals();
   const { xp, level, ring, max, into, need } = standing();
   const ringFraction = Math.min(1, (xp - ringStartXp(ring)) / (ringEndXp(ring) - ringStartXp(ring)));
   get('ring-numeral').textContent = numerals[ring];
@@ -1548,13 +1687,72 @@ function renderHistory() {
       what.append(strong, small);
       const tag = document.createElement('span');
       tag.className = 'xp-tag';
-      tag.textContent = e.legacyName ? '' : `${e.xp > 0 ? '+' : ''}${e.xp} XP`;
-      li.append(dot, what, tag);
+      tag.textContent = e.legacyName ? '' : e.pendingXp ? `+${e.pendingXp} XP ao terminar` : `${e.xp > 0 ? '+' : ''}${e.xp} XP`;
+      if (e.pendingXp) tag.classList.add('pending');
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'entry-del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', `Apagar ${strong.textContent} de ${h.textContent}`);
+      del.onclick = () => {
+        if (!del.classList.contains('confirm')) {
+          del.classList.add('confirm');
+          del.textContent = 'Apagar?';
+          setTimeout(() => { del.classList.remove('confirm'); del.textContent = '×'; }, 4000);
+          return;
+        }
+        removeEntry(e);
+      };
+      li.append(dot, what, tag, del);
       ul.append(li);
     }
     section.append(h, ul);
     return section;
   }));
+}
+
+/* Gym XP inside a plan is held until every exercise of that plan is logged on the same day. */
+function releasePlanXp(date) {
+  let total = 0;
+  const known = new Set(state.gymExercises.map(g => g.name));
+  for (const w of state.workouts) {
+    const names = w.exercises.filter(n => known.has(n) || isCardioName(n));
+    if (!names.length || !names.every(n => loggedOn(n, date))) continue;
+    let planXp = 0;
+    for (const e of state.history) {
+      if (e.kind === 'gym' && e.date === date && e.pendingXp && names.includes(e.gymName)) {
+        planXp += e.pendingXp;
+        e.xp = e.pendingXp;
+        delete e.pendingXp;
+      }
+    }
+    if (planXp) {
+      total += planXp;
+      toast('Treino completo', `${w.name} · +${planXp} XP liberados`, 'big');
+    }
+  }
+  if (total) save({ history: [...state.history] });
+  return total;
+}
+const pendingPlanXp = (w, date) => state.history
+  .filter(e => e.kind === 'gym' && e.date === date && e.pendingXp && w.exercises.includes(e.gymName))
+  .reduce((t, e) => t + e.pendingXp, 0);
+
+function removeEntry(entry) {
+  const before = state.history;
+  save({ history: before.filter(x => x !== entry) });
+  render();
+  const label = entry.gymName || entry.habitName || entry.exerciseName || activities[entry.kind] || 'Registro';
+  get('undo-text').textContent = `Apagado: ${label}${entry.xp ? ` · ${entry.xp > 0 ? '−' : '+'}${Math.abs(entry.xp)} XP` : ''}`;
+  showUndo(() => { save({ history: before }); render(); });
+}
+let undoTimer = null;
+function showUndo(onUndo) {
+  const bar = get('undo-bar');
+  bar.hidden = false;
+  get('undo-btn').onclick = () => { bar.hidden = true; clearTimeout(undoTimer); onUndo(); toast('Desfeito', 'O registro voltou para o histórico.'); };
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => { bar.hidden = true; }, 7000);
 }
 
 function renderSettings() {
@@ -2052,6 +2250,18 @@ function renderPlans() {
         titles.append(note);
       }
       const done = w.exercises.filter(n => loggedOn(n, today)).length;
+      const waiting = pendingPlanXp(w, today);
+      if (waiting) {
+        const note = document.createElement('p');
+        note.className = 'view-note';
+        note.textContent = `+${waiting} XP guardados · liberados quando você terminar todos os exercícios`;
+        titles.append(note);
+      } else if (done === 0) {
+        const note = document.createElement('p');
+        note.className = 'view-note';
+        note.textContent = 'O XP da academia é liberado quando você termina a ficha inteira.';
+        titles.append(note);
+      }
       const pill = document.createElement('span');
       pill.className = `pill${w.exercises.length && done === w.exercises.length ? ' done' : ''}`;
       pill.textContent = `${done} de ${w.exercises.length} feitos`;
@@ -2441,7 +2651,7 @@ function showTab(name, animate = true) {
     else link.removeAttribute('aria-current');
   }
   if (name === 'jornada') renderJourney(true);
-  if (name === 'aneis') renderRings();
+  if (name === 'aneis') { renderRings(); renderMedals(); }
   if (name === 'poderes') renderPowers();
   if (name === 'academia') { renderGym(); prefillGym(get('gym-kind').value); }
   if (name === 'inicio') renderHome();
@@ -2524,6 +2734,7 @@ get('activity').addEventListener('submit', event => {
   const kmBefore = weekRunKm();
   save({ history: [entry, ...state.history] });
   if (kind === 'running') checkWeekRun(kmBefore);
+  if (kind === 'cardio') releasePlanXp(date);
   floatXp(xp, event.submitter || get('activity'));
   get('feedback').textContent = `Atividade salva. +${xp} XP.`;
   if (completed) toast('Missão concluída', `${activities[kind]} · +${bonusFor(date)} XP de bônus`);
@@ -2618,11 +2829,17 @@ get('gym-form').addEventListener('submit', event => {
   const alreadyToday = state.history.some(e => e.kind === 'gym' && e.gymName === gymName && e.date === date);
   const prevTop = Math.max(0, ...sessionsOf(gymName).map(s => s.top));
   const xp = gain(Math.max(5, Math.round(sets * reps / 3)), 'gym');
-  const entry = { kind: 'gym', gymName, sets, reps, amount: sets * reps, date, xp };
+  const inPlan = state.workouts.some(w => w.exercises.includes(gymName));
+  const entry = { kind: 'gym', gymName, sets, reps, amount: sets * reps, date, xp: inPlan ? 0 : xp };
+  if (inPlan) entry.pendingXp = xp;
   if (weight > 0) entry.weight = Math.round(weight * 10) / 10;
   save({ history: [entry, ...state.history] });
-  floatXp(xp, event.submitter || get('gym-form'));
-  get('gym-feedback').textContent = `${gymName} · ${gymText(entry)} salvo. +${xp} XP.`;
+  const released = releasePlanXp(date);
+  if (!inPlan) floatXp(xp, event.submitter || get('gym-form'));
+  else if (released) floatXp(released, event.submitter || get('gym-form'));
+  get('gym-feedback').textContent = !inPlan ? `${gymName} · ${gymText(entry)} salvo. +${xp} XP.`
+    : released ? `${gymName} salvo. Treino completo: +${released} XP.`
+    : `${gymName} · ${gymText(entry)} salvo. +${xp} XP quando terminar a ficha.`;
   const g = state.gymExercises.find(x => x.name === gymName);
   const week = weekDates();
   const times = new Set(state.history.filter(e => e.kind === 'gym' && e.gymName === gymName && e.date >= week[0]).map(e => e.date)).size;
@@ -2769,23 +2986,45 @@ function applySeeds() {
   }
 }
 
-get('db-form').addEventListener('submit', async event => {
+let loginMode = 'login';
+function setLoginMode(mode) {
+  loginMode = mode;
+  for (const b of document.querySelectorAll('[data-login-mode]')) b.setAttribute('aria-selected', String(b.dataset.loginMode === mode));
+  get('login-submit').textContent = mode === 'login' ? 'Entrar' : 'Criar conta';
+  get('login-password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  get('login-hint').textContent = mode === 'login'
+    ? 'Entre com o nome e a senha da sua conta.'
+    : 'Escolha um nome e uma senha. Tudo o que já está neste aparelho vai para a sua conta.';
+  get('login-feedback').textContent = '';
+}
+for (const b of document.querySelectorAll('[data-login-mode]')) b.onclick = () => setLoginMode(b.dataset.loginMode);
+get('login-form').addEventListener('submit', async event => {
   event.preventDefault();
-  const pin = get('db-pin').value.trim();
-  if (pin.length < 4) { get('db-status').textContent = 'O PIN precisa ter pelo menos 4 caracteres.'; return; }
-  const button = event.submitter || get('db-form').querySelector('button');
+  const name = get('login-name').value.trim();
+  const password = get('login-password').value;
+  const fb = get('login-feedback');
+  const button = get('login-submit');
   button.disabled = true;
-  get('db-status').textContent = 'Conectando…';
-  if (await connectDb(pin, true)) get('db-pin').value = '';
+  fb.textContent = loginMode === 'login' ? 'Entrando…' : 'Criando sua conta…';
+  try {
+    const result = await api('api/auth', 'POST', { action: loginMode === 'login' ? 'login' : 'register', name, password }, '');
+    await startSession(result.token, result.name, !!result.created);
+    get('login-password').value = '';
+    toast(result.created ? 'Conta criada' : `Bem-vindo, ${result.name}`, result.created ? 'Seus dados deste aparelho foram salvos na sua conta.' : 'Seus dados foram carregados do banco.', 'big');
+  } catch (error) {
+    fb.textContent = error.code === 'no_database' ? 'O banco ainda não está ligado ao app no Vercel.' : error.message || 'Não foi possível entrar. Tente de novo.';
+  }
   button.disabled = false;
 });
-get('db-sync').onclick = () => { persist(); get('db-status').textContent = 'Salvando…'; };
-get('db-logout').onclick = () => {
-  try { localStorage.removeItem(pinKey); } catch {}
-  remote = null;
+get('account-sync').onclick = () => { persist(); get('account-status').textContent = 'Salvando…'; setTimeout(() => { get('account-status').textContent = get('sync').textContent; }, 1500); };
+get('account-logout').onclick = async () => {
+  clearTimeout(pendingWrite);
+  try { await writing; } catch {}
+  try { await api('api/auth', 'POST', { action: 'logout' }); } catch {}
+  writeLocal(tokenKey, '');
+  writeLocal(nameKey, '');
   setSync('Salvando neste navegador');
-  get('db-status').textContent = 'Desconectado. Os dados continuam no banco e neste aparelho.';
-  renderDb();
+  showLogin('Você saiu da conta.');
 };
 
 get('export').onclick = () => {
