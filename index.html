@@ -311,6 +311,13 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 /* Workout plans */
 .plans-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .today-plan { display: grid; gap: .8rem; padding: clamp(1rem, 3vw, 1.4rem); border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: radial-gradient(120% 160% at 0% 0%, #3a2430, var(--surface) 70%); animation: enter .4s var(--ease); }
+.day-view { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: .6rem; }
+.day-view button { position: relative; padding: .5rem 0; border-radius: 8px; font-size: .74rem; font-weight: 800; background: #140f18; color: var(--muted); border: 1px solid var(--line); min-width: 0; }
+.day-view button.has-plan { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+.day-view button.has-plan::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.day-view button.now { outline: 2px solid var(--gold); outline-offset: 1px; }
+.day-view button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.view-note { font-size: .8rem; color: var(--muted); }
 .today-plan h3 { font-family: var(--font-display); font-size: clamp(1.2rem, 4vw, 1.5rem); }
 .plan-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
 .plan-steps li { display: flex; align-items: center; gap: .7rem; padding: .6rem .75rem; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid var(--line); }
@@ -1703,16 +1710,36 @@ const dayShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const listPt = items => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`;
 const loggedOn = (name, date) => state.history.some(e => e.kind === 'gym' && e.gymName === name && e.date === date);
 
+let viewDay = null;
+
 function renderPlans() {
   const week = weekDates();
   const today = localDate();
   const todayIdx = week.indexOf(today);
+  const shownIdx = viewDay ?? todayIdx;
+  const isToday = shownIdx === todayIdx;
   const known = new Set(state.gymExercises.map(g => g.name));
   const plans = state.workouts.map(w => ({ ...w, exercises: w.exercises.filter(n => known.has(n)) }));
   const groupFor = name => groupOf(state.gymExercises.find(g => g.name === name));
 
   const todayBox = get('plan-today');
-  const todays = plans.filter(w => w.days.includes(todayIdx));
+  const todays = plans.filter(w => w.days.includes(shownIdx));
+  const picker = document.createElement('div');
+  picker.className = 'day-view';
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', 'Ver o treino de outro dia');
+  dayShort.forEach((label, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (plans.some(w => w.days.includes(idx))) b.classList.add('has-plan');
+    if (idx === todayIdx) b.classList.add('now');
+    b.setAttribute('aria-pressed', String(idx === shownIdx));
+    b.title = `${weekdayNames[idx]}${idx === todayIdx ? ' (hoje)' : ''}`;
+    b.onclick = () => { viewDay = idx === todayIdx ? null : idx; renderPlans(); };
+    picker.append(b);
+  });
+  const withPicker = nodes => plans.length ? [picker, ...nodes] : nodes;
   if (!plans.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
@@ -1721,10 +1748,12 @@ function renderPlans() {
   } else if (!todays.length) {
     const rest = document.createElement('p');
     rest.className = 'empty';
-    rest.textContent = `Hoje (${weekdayNames[todayIdx].toLowerCase()}) não tem ficha marcada. Dia de descanso ou treino livre.`;
-    todayBox.replaceChildren(rest);
+    rest.textContent = isToday
+      ? `Hoje (${weekdayNames[todayIdx].toLowerCase()}) não tem ficha marcada. Dia de descanso ou treino livre. Toque em outro dia acima para fazer o treino dele hoje.`
+      : `${weekdayNames[shownIdx]} não tem ficha marcada.`;
+    todayBox.replaceChildren(...withPicker([rest]));
   } else {
-    todayBox.replaceChildren(...todays.map(w => {
+    todayBox.replaceChildren(...withPicker(todays.map(w => {
       const box = document.createElement('section');
       box.className = 'today-plan';
       const head = document.createElement('div');
@@ -1732,10 +1761,16 @@ function renderPlans() {
       const titles = document.createElement('div');
       const eyebrow = document.createElement('p');
       eyebrow.className = 'eyebrow';
-      eyebrow.textContent = 'Treino de hoje';
+      eyebrow.textContent = isToday ? 'Treino de hoje' : `Treino de ${weekdayNames[shownIdx].toLowerCase()}`;
       const h = document.createElement('h3');
       h.textContent = w.name;
       titles.append(eyebrow, h);
+      if (!isToday) {
+        const note = document.createElement('p');
+        note.className = 'view-note';
+        note.textContent = 'O que você registrar agora conta para hoje.';
+        titles.append(note);
+      }
       const done = w.exercises.filter(n => loggedOn(n, today)).length;
       const pill = document.createElement('span');
       pill.className = `pill${w.exercises.length && done === w.exercises.length ? ' done' : ''}`;
@@ -1780,7 +1815,7 @@ function renderPlans() {
       }
       box.append(head, bar, steps);
       return box;
-    }));
+    })));
   }
 
   get('plans').replaceChildren(...plans.map((w, i) => {
