@@ -478,6 +478,49 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .apple-steps strong { color: var(--text); }
 .apple-box code { font-size: .8em; color: var(--gold); }
 
+/* Live workout */
+.start-btn { justify-self: stretch; }
+.session { position: fixed; inset: 0; z-index: 48; overflow-y: auto; background: radial-gradient(120% 60% at 50% 0%, #3a0c10, var(--bg) 60%); padding: max(12px, env(safe-area-inset-top, 0px)) 16px calc(120px + env(safe-area-inset-bottom, 0px)); display: grid; align-content: start; gap: .9rem; }
+.session[hidden] { display: none; }
+.session > * { width: min(100%, 640px); margin-inline: auto; }
+.session-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; position: sticky; top: 0; z-index: 2; padding: .5rem 0; background: linear-gradient(var(--bg) 70%, transparent); }
+.session-top .icon-btn { font-size: 1.4rem; border: 1px solid var(--line-strong); width: 40px; height: 40px; }
+.session-head h2 { font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.session-clock { font-family: var(--font-display); font-size: 1.9rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.session-progress { display: grid; gap: .3rem; font-size: .82rem; color: var(--muted); }
+.session-progress .bar > i { transition: width .4s var(--ease); }
+.session-rest-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .8rem; color: var(--muted); }
+.session-rest-pick button { padding: .35rem .7rem; font-size: .8rem; background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 99px; }
+.session-rest-pick button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.session-list { display: grid; gap: .75rem; }
+.session-ex { display: grid; gap: .6rem; padding: .9rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.session-ex.complete { border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+.session-ex-head { display: flex; align-items: center; gap: .65rem; }
+.session-ex-title { display: grid; min-width: 0; }
+.session-ex-title strong { overflow-wrap: anywhere; line-height: 1.3; }
+.session-ex-title small { color: var(--muted); font-size: .78rem; }
+.session-sets { display: grid; gap: .4rem; }
+.session-set { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: center; gap: .45rem; padding: .35rem .4rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.session-set:has(.set-field:only-of-type) { grid-template-columns: 28px minmax(0, 1fr) 44px; }
+.session-set.done { border-color: color-mix(in srgb, var(--gold) 50%, transparent); background: color-mix(in srgb, var(--gold) 10%, var(--surface-2)); }
+.set-n { text-align: center; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.set-field { display: flex; align-items: center; gap: .3rem; min-width: 0; font-size: .75rem; color: var(--muted); font-weight: 700; }
+.set-field input { min-width: 0; padding: .55rem .5rem; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+.set-ok { width: 44px; height: 44px; padding: 0; border-radius: 10px; background: transparent; color: var(--muted); border: 2px solid var(--line-strong); }
+.set-ok[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.session-ex-actions { display: flex; gap: .4rem; }
+.session-actions { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+.session-rest { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 32px), 440px); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .7rem .9rem; border-radius: 14px; background: #1e1010; border: 1px solid var(--gold); box-shadow: 0 18px 40px -18px #000; z-index: 3; }
+.session-rest[hidden] { display: none; }
+.session-rest small { display: block; font-size: .68rem; color: var(--muted); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.session-rest strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.session-rest .bar > i { transition: width .5s linear; }
+.session-bar { position: fixed; z-index: 44; left: 50%; transform: translateX(-50%); bottom: calc(92px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: .6rem; padding: .6rem .9rem; border-radius: 99px; background: var(--gold); color: var(--on-gold); width: max-content; max-width: calc(100vw - 32px); box-shadow: 0 12px 30px -12px #000; font-size: .85rem; }
+.session-bar[hidden] { display: none; }
+.session-bar .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ember); animation: flicker 1.2s ease-in-out infinite; }
+.session-bar span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+@media (min-width: 761px) { .session-bar { bottom: 24px; } }
+
 /* Login */
 body.locked { overflow: hidden; }
 .login { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(120% 80% at 50% 0%, #4f1016, var(--bg) 70%); overflow-y: auto; }
@@ -891,6 +934,35 @@ body.locked { overflow: hidden; }
     <div class="row-btns" style="display:flex;flex-wrap:wrap;gap:.5rem"><button type="submit" value="save">Salvar calorias</button><button type="button" class="ghost" id="kcal-ask-skip">Agora não</button></div>
   </form>
 </dialog>
+<section class="session" id="session" role="dialog" aria-modal="true" aria-labelledby="session-title" hidden>
+  <header class="session-top">
+    <button type="button" class="icon-btn" id="session-close" aria-label="Minimizar treino">⌄</button>
+    <div class="session-head">
+      <p class="eyebrow">Treino em andamento</p>
+      <h2 id="session-title"></h2>
+    </div>
+    <div class="session-clock" id="session-clock" aria-label="Tempo de treino">0:00</div>
+  </header>
+  <div class="session-progress"><span id="session-progress">0 de 0 séries</span><div class="bar thin"><i id="session-progress-bar"></i></div></div>
+  <div class="session-rest-pick" role="group" aria-label="Tempo de descanso">
+    <span>Descanso</span>
+    <button type="button" data-rest="60">1:00</button>
+    <button type="button" data-rest="90">1:30</button>
+    <button type="button" data-rest="120">2:00</button>
+    <button type="button" data-rest="180">3:00</button>
+  </div>
+  <div class="session-list" id="session-list"></div>
+  <div class="session-actions">
+    <button type="button" id="session-finish">Finalizar treino</button>
+    <button type="button" class="ghost" id="session-discard">Descartar</button>
+  </div>
+  <div class="session-rest" id="session-rest" role="status" hidden>
+    <div><small>Descanso</small><strong id="session-rest-time">1:30</strong></div>
+    <div class="bar thin"><i id="session-rest-bar"></i></div>
+    <button type="button" class="ghost small" id="session-rest-skip">Pular</button>
+  </div>
+</section>
+<button type="button" class="session-bar" id="session-bar" hidden><span class="dot"></span><span id="session-bar-text"></span><strong>Abrir</strong></button>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="undo-bar" id="undo-bar" role="status" hidden><span id="undo-text">Registro apagado</span><button type="button" class="small" id="undo-btn">Desfazer</button></div>
 
@@ -2546,7 +2618,12 @@ function renderPlans() {
         }
         steps.append(li);
       }
-      box.append(head, bar, steps);
+      const start = document.createElement('button');
+      start.type = 'button';
+      start.className = 'start-btn';
+      start.textContent = session?.planName === w.name ? 'Continuar treino' : 'Iniciar treino';
+      start.onclick = () => (session?.planName === w.name ? openSession() : startSession(w.name));
+      box.append(head, bar, start, steps);
       return box;
     }).concat(runShown ? [runBox()] : [])));
   }
@@ -3055,15 +3132,9 @@ for (const b of document.querySelectorAll('[data-step]')) {
   };
 }
 
-get('gym-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const gymName = get('gym-kind').value;
-  const sets = Math.round(get('gym-sets').valueAsNumber);
-  const reps = Math.round(get('gym-reps').valueAsNumber);
-  const weight = get('gym-weight').valueAsNumber;
-  if (!gymName || !(sets > 0) || !(reps > 0)) return;
+// Saves one gym exercise with the same XP rules everywhere (form and live workout).
+function logGym(gymName, sets, reps, weight, quiet = false) {
   const date = localDate();
-  const before = standing();
   const alreadyToday = state.history.some(e => e.kind === 'gym' && e.gymName === gymName && e.date === date);
   const prevTop = Math.max(0, ...sessionsOf(gymName).map(s => s.top));
   const xp = gain(Math.max(5, Math.round(sets * reps / 3)), 'gym');
@@ -3073,19 +3144,254 @@ get('gym-form').addEventListener('submit', event => {
   if (weight > 0) entry.weight = Math.round(weight * 10) / 10;
   save({ history: [entry, ...state.history] });
   const released = releasePlanXp(date);
+  const g = state.gymExercises.find(x => x.name === gymName);
+  const week = weekDates();
+  const times = new Set(state.history.filter(e => e.kind === 'gym' && e.gymName === gymName && e.date >= week[0]).map(e => e.date)).size;
+  if (entry.weight && prevTop && entry.weight > prevTop) toast('Novo recorde', `${gymName}: ${kg(entry.weight)} (antes ${kg(prevTop)}).`, 'big');
+  if (!quiet && g && !alreadyToday && times === g.target) toast('Meta semanal batida', `${gymName}: ${times} ${times === 1 ? 'vez' : 'vezes'} nesta semana.`, 'big');
+  return { entry, xp, inPlan, released };
+}
+
+get('gym-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const gymName = get('gym-kind').value;
+  const sets = Math.round(get('gym-sets').valueAsNumber);
+  const reps = Math.round(get('gym-reps').valueAsNumber);
+  const weight = get('gym-weight').valueAsNumber;
+  if (!gymName || !(sets > 0) || !(reps > 0)) return;
+  const before = standing();
+  const { entry, xp, inPlan, released } = logGym(gymName, sets, reps, weight);
   if (!inPlan) floatXp(xp, event.submitter || get('gym-form'));
   else if (released) floatXp(released, event.submitter || get('gym-form'));
   get('gym-feedback').textContent = !inPlan ? `${gymName} · ${gymText(entry)} salvo. +${xp} XP.`
     : released ? `${gymName} salvo. Treino completo: +${released} XP.`
     : `${gymName} · ${gymText(entry)} salvo. +${xp} XP quando terminar a ficha.`;
-  const g = state.gymExercises.find(x => x.name === gymName);
-  const week = weekDates();
-  const times = new Set(state.history.filter(e => e.kind === 'gym' && e.gymName === gymName && e.date >= week[0]).map(e => e.date)).size;
-  if (entry.weight && prevTop && entry.weight > prevTop) toast('Novo recorde', `${gymName}: ${kg(entry.weight)} (antes ${kg(prevTop)}).`, 'big');
-  if (g && !alreadyToday && times === g.target) toast('Meta semanal batida', `${gymName}: ${times} ${times === 1 ? 'vez' : 'vezes'} nesta semana.`, 'big');
   celebrate(before);
   render();
 });
+
+/* Live workout: a full-screen session with a workout clock, sets to tick and a rest timer.
+   The session lives in this device's storage, so it survives closing the app. */
+const sessionKey = 'rank-ativo-session';
+let session = (() => { try { return JSON.parse(localStorage.getItem(sessionKey)); } catch { return null; } })();
+let sessionTick = null;
+let wakeLock = null;
+const saveSession = () => { try { session ? localStorage.setItem(sessionKey, JSON.stringify(session)) : localStorage.removeItem(sessionKey); } catch {} };
+const clock = ms => {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+  return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(sec).padStart(2, '0')}`;
+};
+function startSession(planName) {
+  const plan = state.workouts.find(w => w.name === planName);
+  if (!plan) return;
+  if (session && !confirm('Já existe um treino em andamento. Começar outro e descartar o atual?')) { openSession(); return; }
+  session = {
+    planName: plan.name,
+    startedAt: Date.now(),
+    restSeconds: 90,
+    restEnd: 0,
+    exercises: plan.exercises.map(name => {
+      if (isCardioName(name)) return { name, cardio: true, sets: [{ minutes: Number((name.match(/\d+/) || [20])[0]), done: false }] };
+      const last = state.history.find(e => e.kind === 'gym' && e.gymName === name);
+      const count = Math.min(10, Math.max(1, last?.sets || 3));
+      return { name, sets: Array.from({ length: count }, () => ({ reps: last?.reps || 10, weight: last?.weight || 0, done: false })) };
+    })
+  };
+  saveSession();
+  openSession();
+}
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch {}
+}
+function openSession() {
+  if (!session) return;
+  get('session').hidden = false;
+  document.body.classList.add('locked');
+  renderSession();
+  keepAwake();
+  clearInterval(sessionTick);
+  sessionTick = setInterval(tickSession, 500);
+  tickSession();
+}
+function closeSession() {
+  get('session').hidden = true;
+  document.body.classList.remove('locked');
+  clearInterval(sessionTick);
+  sessionTick = session ? setInterval(tickSession, 1000) : null;
+  try { wakeLock?.release(); } catch {}
+  renderSessionBar();
+}
+function beep() {
+  try { navigator.vibrate?.([200, 100, 200]); } catch {}
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(.2, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .6);
+    o.start(); o.stop(ctx.currentTime + .6);
+  } catch {}
+}
+function tickSession() {
+  if (!session) return;
+  const now = Date.now();
+  get('session-clock').textContent = clock(now - session.startedAt);
+  const rest = get('session-rest');
+  if (session.restEnd && session.restEnd > now) {
+    rest.hidden = false;
+    get('session-rest-time').textContent = clock(session.restEnd - now);
+    get('session-rest-bar').style.width = `${Math.max(0, (session.restEnd - now) / (session.restSeconds * 1000)) * 100}%`;
+  } else if (session.restEnd) {
+    session.restEnd = 0;
+    saveSession();
+    rest.hidden = true;
+    if (!get('session').hidden) { beep(); toast('Descanso terminado', 'Bora para a próxima série!'); }
+  } else {
+    rest.hidden = true;
+  }
+  renderSessionBar();
+}
+function renderSessionBar() {
+  const bar = get('session-bar');
+  if (!session || !get('session').hidden) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const done = session.exercises.reduce((t, x) => t + x.sets.filter(st => st.done).length, 0);
+  const total = session.exercises.reduce((t, x) => t + x.sets.length, 0);
+  get('session-bar-text').textContent = `${session.planName.split(' — ')[0]} · ${clock(Date.now() - session.startedAt)} · ${done}/${total} séries`;
+}
+function renderSession() {
+  if (!session) return;
+  get('session-title').textContent = session.planName;
+  for (const b of document.querySelectorAll('[data-rest]')) b.setAttribute('aria-pressed', String(Number(b.dataset.rest) === session.restSeconds));
+  const list = get('session-list');
+  list.replaceChildren(...session.exercises.map((x, xi) => {
+    const card = document.createElement('section');
+    const doneSets = x.sets.filter(st => st.done).length;
+    card.className = `session-ex${doneSets === x.sets.length ? ' complete' : ''}`;
+    const head = document.createElement('div');
+    head.className = 'session-ex-head';
+    const thumb = photoThumb(x.name);
+    const title = document.createElement('div');
+    title.className = 'session-ex-title';
+    const name = document.createElement('strong');
+    name.textContent = x.name;
+    const meta = document.createElement('small');
+    const last = state.history.find(e => e.kind === 'gym' && e.gymName === x.name);
+    meta.textContent = x.cardio ? 'Cardio' : `${doneSets}/${x.sets.length} séries${last ? ` · último: ${gymText(last)}` : ''}`;
+    title.append(name, meta);
+    head.append(...(thumb ? [thumb] : []), title);
+    const rows = document.createElement('div');
+    rows.className = 'session-sets';
+    x.sets.forEach((st, si) => {
+      const row = document.createElement('div');
+      row.className = `session-set${st.done ? ' done' : ''}`;
+      const n = document.createElement('span');
+      n.className = 'set-n';
+      n.textContent = x.cardio ? '⏱' : String(si + 1);
+      const field = (key, label, step, unit) => {
+        const wrap = document.createElement('label');
+        wrap.className = 'set-field';
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.inputMode = step === 1 ? 'numeric' : 'decimal';
+        input.min = '0';
+        input.step = String(step);
+        input.value = st[key] || '';
+        input.placeholder = '0';
+        input.setAttribute('aria-label', `${label} da série ${si + 1} de ${x.name}`);
+        input.onchange = () => { st[key] = Math.max(0, input.valueAsNumber || 0); saveSession(); };
+        const u = document.createElement('span');
+        u.textContent = unit;
+        wrap.append(input, u);
+        return wrap;
+      };
+      const fields = x.cardio ? [field('minutes', 'Minutos', 1, 'min')] : [field('reps', 'Repetições', 1, 'rep'), field('weight', 'Carga', 0.5, 'kg')];
+      const ok = document.createElement('button');
+      ok.type = 'button';
+      ok.className = 'set-ok';
+      ok.setAttribute('aria-pressed', String(st.done));
+      ok.setAttribute('aria-label', `${st.done ? 'Desmarcar' : 'Marcar'} série ${si + 1} de ${x.name}`);
+      ok.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+      ok.onclick = () => {
+        st.done = !st.done;
+        if (st.done && !x.cardio) session.restEnd = Date.now() + session.restSeconds * 1000;
+        saveSession();
+        renderSession();
+        tickSession();
+      };
+      row.append(n, ...fields, ok);
+      rows.append(row);
+    });
+    card.append(head, rows);
+    if (!x.cardio) {
+      const actions = document.createElement('div');
+      actions.className = 'session-ex-actions';
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'ghost small';
+      add.textContent = '+ Série';
+      add.onclick = () => { const lastSet = x.sets.at(-1) || { reps: 10, weight: 0 }; x.sets.push({ reps: lastSet.reps, weight: lastSet.weight, done: false }); saveSession(); renderSession(); };
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ghost small';
+      del.textContent = '− Série';
+      del.disabled = x.sets.length <= 1;
+      del.onclick = () => { if (x.sets.length > 1) { x.sets.pop(); saveSession(); renderSession(); } };
+      actions.append(add, del);
+      card.append(actions);
+    }
+    card.style.setProperty('--i', xi);
+    return card;
+  }));
+  const done = session.exercises.reduce((t, x) => t + x.sets.filter(st => st.done).length, 0);
+  const total = session.exercises.reduce((t, x) => t + x.sets.length, 0);
+  get('session-progress').textContent = `${done} de ${total} séries`;
+  get('session-progress-bar').style.width = `${total ? done / total * 100 : 0}%`;
+}
+function finishSession() {
+  if (!session) return;
+  const doneAny = session.exercises.some(x => x.sets.some(st => st.done));
+  if (!doneAny) { toast('Nenhuma série marcada', 'Marque as séries feitas antes de finalizar, ou descarte o treino.'); return; }
+  const before = standing();
+  const minutes = Math.max(1, Math.round((Date.now() - session.startedAt) / 60000));
+  let logged = 0;
+  for (const x of session.exercises) {
+    const done = x.sets.filter(st => st.done);
+    if (!done.length) continue;
+    logged += 1;
+    if (x.cardio) {
+      const amount = Math.max(1, Math.round(done[0].minutes || 1));
+      save({ history: [{ kind: 'cardio', amount, date: localDate(), xp: activityXp('cardio', amount) }, ...state.history] });
+      releasePlanXp(localDate());
+    } else {
+      const reps = Math.max(1, Math.round(done.reduce((t, st) => t + (st.reps || 0), 0) / done.length));
+      const weight = Math.max(0, ...done.map(st => st.weight || 0));
+      logGym(x.name, done.length, reps, weight, true);
+    }
+  }
+  const name = session.planName;
+  session = null;
+  saveSession();
+  closeSession();
+  toast('Treino finalizado', `${name.split(' — ')[0]} · ${minutes} min · ${logged} ${logged === 1 ? 'exercício registrado' : 'exercícios registrados'}`, 'big');
+  celebrate(before);
+  render();
+}
+get('session-close').onclick = closeSession;
+get('session-bar').onclick = openSession;
+get('session-finish').onclick = () => { if (confirm('Finalizar o treino e registrar as séries marcadas?')) finishSession(); };
+get('session-discard').onclick = () => {
+  if (!confirm('Descartar este treino? Nada será registrado.')) return;
+  session = null;
+  saveSession();
+  closeSession();
+  toast('Treino descartado', 'Nenhuma série foi registrada.');
+};
+get('session-rest-skip').onclick = () => { if (session) { session.restEnd = 0; saveSession(); tickSession(); } };
+for (const b of document.querySelectorAll('[data-rest]')) {
+  b.onclick = () => { if (!session) return; session.restSeconds = Number(b.dataset.rest); saveSession(); renderSession(); };
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && session && !get('session').hidden) { keepAwake(); tickSession(); } });
 
 get('hard-toggle').onclick = () => {
   const today = localDate();
@@ -3334,6 +3640,7 @@ if (!saved?.journeyStart) persist();
 render();
 showTab(location.hash.slice(1) || 'inicio', false);
 requestAnimationFrame(() => window.scrollTo({ top: 0 }));
+if (session) { sessionTick = setInterval(tickSession, 1000); renderSessionBar(); }
 connect();
 </script>
 </body>
