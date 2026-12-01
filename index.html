@@ -420,6 +420,30 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 .undo-bar { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: .8rem; padding: .55rem .6rem .55rem 1rem; border-radius: 12px; background: #1e1010; border: 1px solid var(--gold); box-shadow: 0 18px 40px -18px #000; font-weight: 700; width: max-content; max-width: calc(100vw - 32px); }
 @media (min-width: 761px) { .undo-bar { bottom: 24px; } }
 
+/* Medals */
+.medal-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem 1.2rem; border-radius: var(--radius); background: linear-gradient(120deg, color-mix(in srgb, var(--medal, var(--gold)) 16%, var(--surface)), var(--surface) 65%); border: 1px solid color-mix(in srgb, var(--medal, var(--gold)) 45%, transparent); }
+.medal-card h2 { margin: .1rem 0 .15rem; }
+.medal-card .bar { margin-top: .35rem; }
+.medal-card .bar > i { background: linear-gradient(90deg, var(--medal, var(--gold)), #f6ecd9); }
+.medal-img { display: block; width: 104px; height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6)) drop-shadow(0 0 10px color-mix(in srgb, var(--medal, var(--gold)) 35%, transparent)); }
+.medal-info { min-width: 0; display: grid; gap: .1rem; }
+.medal-link { justify-self: start; margin-top: .45rem; color: var(--gold); font-weight: 700; font-size: .85rem; }
+.medals { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.medal { position: relative; display: grid; justify-items: center; gap: .35rem; text-align: center; padding: 1rem .8rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); animation: enter .4s var(--ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.medal .medal-img { width: 92px; }
+.medal strong { font-family: var(--font-display); font-size: 1.05rem; }
+.medal .tier { font-size: .68rem; font-weight: 800; letter-spacing: .14em; color: var(--medal); }
+.medal p { color: var(--muted); font-size: .78rem; }
+.medal.current { border-color: var(--medal); box-shadow: 0 0 0 1px var(--medal), 0 14px 40px -24px var(--medal); }
+.medal.locked .medal-img { filter: grayscale(1) brightness(.45); opacity: .7; }
+.medal.locked strong, .medal.locked .tier { color: var(--muted); }
+.medal .state { font-size: .7rem; font-weight: 800; padding: .15rem .55rem; border-radius: 99px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.medal.earned .state { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+.power-section-title { font-family: var(--font-display); font-size: 1.3rem; margin-top: .5rem; }
+.account-medal { display: flex; align-items: center; gap: .7rem; font-weight: 700; }
+.account-medal .medal-img { width: 52px; }
+@media (max-width: 420px) { .medal-card { grid-template-columns: 84px minmax(0, 1fr); padding: .9rem; } .medal-card .medal-img { width: 84px; } }
+
 /* Login */
 body.locked { overflow: hidden; }
 .login { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); background: radial-gradient(120% 80% at 50% 0%, #4f1016, var(--bg) 70%); overflow-y: auto; }
@@ -489,6 +513,18 @@ body.locked { overflow: hidden; }
         </div>
       </div>
     </div>
+
+    <section class="medal-card" id="medal-home" aria-labelledby="medal-home-title">
+      <img id="medal-home-img" class="medal-img" src="medals/bronze.webp" width="104" height="120" alt="">
+      <div class="medal-info">
+        <p class="eyebrow">Medalhão de aventureiro</p>
+        <h2 id="medal-home-title">Bronze</h2>
+        <p class="muted" id="medal-home-desc"></p>
+        <div class="xp-row"><span id="medal-home-next"></span></div>
+        <div class="bar thin" id="medal-home-bar"><i></i></div>
+        <a class="medal-link" href="#aneis">Ver todos os medalhões</a>
+      </div>
+    </section>
 
     <dl class="stats" id="attributes"></dl>
 
@@ -659,9 +695,15 @@ body.locked { overflow: hidden; }
   <!-- ANÉIS -->
   <section class="panel" id="aneis" aria-labelledby="rings-title" hidden>
     <div class="panel-head">
-      <div><p class="eyebrow">Progressão</p><h2 id="rings-title">Os seis anéis do núcleo</h2></div>
+      <div><p class="eyebrow">Progressão</p><h2 id="rings-title">Medalhões e anéis</h2></div>
       <p>Como um Despertado, você forma anéis no seu núcleo de mana: do Bronze ao Diamante. São 100 níveis; cada um pede um pouco mais de XP que o anterior (de 100 a 590 XP). No 6º Anel começam os Graus.</p>
     </div>
+    <section class="power-section" aria-labelledby="medals-title">
+      <h3 id="medals-title">Medalhões dos Aventureiros</h3>
+      <p class="section-note">Os medalhões mostram sua classificação entre aventureiros, caçadores e exploradores. Cada um acompanha um anel do núcleo: ao formar um novo anel, você recebe o medalhão dele.</p>
+      <div class="medals" id="medals"></div>
+    </section>
+    <h3 class="power-section-title">Anéis do núcleo</h3>
     <ol class="ladder" id="ladder"></ol>
   </section>
 
@@ -728,6 +770,7 @@ body.locked { overflow: hidden; }
     </div>
     <section class="card stack" id="account-card" aria-labelledby="account-title" hidden>
       <h3 id="account-title">Sua conta</h3>
+      <div class="account-medal"><img id="account-medal" class="medal-img" src="medals/bronze.webp" width="52" height="60" alt=""><span id="account-medal-text"></span></div>
       <p class="muted">Conectado como <strong id="account-name"></strong>. Seus dados são salvos no banco e aparecem em qualquer aparelho em que você entrar com esse nome e senha.</p>
       <div class="row-btns" style="display:flex;flex-wrap:wrap;gap:.5rem">
         <button type="button" class="ghost" id="account-sync">Salvar agora</button>
@@ -1067,6 +1110,64 @@ const ringInfo = [
   { metal: 'Diamante', stage: 'Ápice Convencional', color: '#bfe3ff', lore: 'O limite que a maioria acredita ser intransponível. Aqui começam os Graus.' }
 ];
 const ordinal = ring => `${ring + 1}º Anel`;
+const medals = [
+  { file: 'bronze', name: 'Bronze', tier: 'I', color: '#c98a5a', desc: 'Aventureiros iniciantes, que estão começando sua jornada.' },
+  { file: 'prata', name: 'Prata', tier: 'II', color: '#c9ccd6', desc: 'Aventureiros com experiência em combate e exploração.' },
+  { file: 'ouro', name: 'Ouro', tier: 'III', color: '#e6b84f', desc: 'Aventureiros reconhecidos por suas habilidades e conquistas.' },
+  { file: 'platina', name: 'Platina', tier: 'IV', color: '#a9d6dc', desc: 'Aventureiros veteranos, capazes de enfrentar grandes desafios.' },
+  { file: 'mithril', name: 'Mithril', tier: 'V', color: '#8fb8f0', desc: 'Aventureiros de elite, com habilidades excepcionais.' },
+  { file: 'diamante', name: 'Diamante', tier: 'VI', color: '#bfe3ff', desc: 'O patamar máximo da classificação convencional, reservado a feitos extraordinários.' }
+];
+const medalSrc = i => `medals/${medals[i].file}.webp`;
+function renderMedals() {
+  const { xp, ring, max } = standing();
+  const m = medals[ring];
+  const home = get('medal-home');
+  home.style.setProperty('--medal', m.color);
+  get('medal-home-img').src = medalSrc(ring);
+  get('medal-home-img').alt = `Medalhão de ${m.name}`;
+  get('medal-home-title').textContent = `${m.name} · Nível ${m.tier}`;
+  get('medal-home-desc').textContent = m.desc;
+  const last = ring === medals.length - 1;
+  const frac = last ? 1 : Math.min(1, (xp - ringStartXp(ring)) / (ringEndXp(ring) - ringStartXp(ring)));
+  get('medal-home-next').textContent = last
+    ? (max ? 'Classificação máxima alcançada' : 'Classificação máxima dos aventureiros')
+    : `${fmt(ringEndXp(ring) - xp)} XP para o medalhão de ${medals[ring + 1].name} (nível ${ringStarts[ring + 1]})`;
+  get('medal-home-bar').firstElementChild.style.width = `${frac * 100}%`;
+  const acc = get('account-medal');
+  if (acc) {
+    acc.src = medalSrc(ring);
+    acc.alt = `Medalhão de ${m.name}`;
+    acc.style.setProperty('--medal', m.color);
+    get('account-medal-text').textContent = `Medalhão de ${m.name} · Nível ${m.tier}`;
+  }
+  get('medals').replaceChildren(...medals.map((md, i) => {
+    const card = document.createElement('article');
+    const earned = i <= ring;
+    card.className = `medal${earned ? ' earned' : ' locked'}${i === ring ? ' current' : ''}`;
+    card.style.setProperty('--medal', md.color);
+    card.style.setProperty('--i', i);
+    const img = document.createElement('img');
+    img.className = 'medal-img';
+    img.src = medalSrc(i);
+    img.width = 92;
+    img.height = 106;
+    img.loading = 'lazy';
+    img.alt = `Medalhão de ${md.name}${earned ? '' : ' (bloqueado)'}`;
+    const tier = document.createElement('span');
+    tier.className = 'tier';
+    tier.textContent = `NÍVEL ${md.tier}`;
+    const name = document.createElement('strong');
+    name.textContent = md.name;
+    const desc = document.createElement('p');
+    desc.textContent = md.desc;
+    const st = document.createElement('span');
+    st.className = 'state';
+    st.textContent = i === ring ? 'Atual' : earned ? 'Conquistado' : `Bloqueado · nível ${ringStarts[i]}`;
+    card.append(img, tier, name, desc, st);
+    return card;
+  }));
+}
 function grade(level) {
   if (level < 85) return '';
   if (level >= 100) return 'Soberano';
@@ -1189,6 +1290,7 @@ function celebrate(before) {
   const after = standing();
   if (after.max && !before.max) toast('Nível 100', 'Você chegou ao nível máximo. As sombras se curvam a você.', 'big');
   else if (after.ring > before.ring) toast(`${ordinal(after.ring)} — ${ringInfo[after.ring].metal}`, `${ringInfo[after.ring].stage}. ${ringInfo[after.ring].lore}`, 'big');
+  if (after.ring > before.ring) toast(`Medalhão de ${medals[after.ring].name} conquistado`, `Nível ${medals[after.ring].tier} · ${medals[after.ring].desc}`, 'big');
   else if (grade(after.level) !== grade(before.level)) toast(`6º Anel — ${grade(after.level)}`, `Nível ${after.level}. Você avança dentro do Ápice Convencional.`, 'big');
   else if (after.level > before.level) toast(`Nível ${after.level}`, `Você subiu de nível no ${ordinal(after.ring)} — ${ringInfo[after.ring].metal}.`, 'big');
   for (const a of abilities) {
@@ -1264,6 +1366,7 @@ function checkTitles(quiet) {
 
 /* Rendering */
 function renderHome() {
+  renderMedals();
   const { xp, level, ring, max, into, need } = standing();
   const ringFraction = Math.min(1, (xp - ringStartXp(ring)) / (ringEndXp(ring) - ringStartXp(ring)));
   get('ring-numeral').textContent = numerals[ring];
@@ -2548,7 +2651,7 @@ function showTab(name, animate = true) {
     else link.removeAttribute('aria-current');
   }
   if (name === 'jornada') renderJourney(true);
-  if (name === 'aneis') renderRings();
+  if (name === 'aneis') { renderRings(); renderMedals(); }
   if (name === 'poderes') renderPowers();
   if (name === 'academia') { renderGym(); prefillGym(get('gym-kind').value); }
   if (name === 'inicio') renderHome();
