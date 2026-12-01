@@ -311,6 +311,13 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 /* Workout plans */
 .plans-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .today-plan { display: grid; gap: .8rem; padding: clamp(1rem, 3vw, 1.4rem); border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); background: radial-gradient(120% 160% at 0% 0%, #3a2430, var(--surface) 70%); animation: enter .4s var(--ease); }
+.day-view { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: .6rem; }
+.day-view button { position: relative; padding: .5rem 0; border-radius: 8px; font-size: .74rem; font-weight: 800; background: #140f18; color: var(--muted); border: 1px solid var(--line); min-width: 0; }
+.day-view button.has-plan { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+.day-view button.has-plan::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.day-view button.now { outline: 2px solid var(--gold); outline-offset: 1px; }
+.day-view button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.view-note { font-size: .8rem; color: var(--muted); }
 .today-plan h3 { font-family: var(--font-display); font-size: clamp(1.2rem, 4vw, 1.5rem); }
 .plan-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
 .plan-steps li { display: flex; align-items: center; gap: .7rem; padding: .6rem .75rem; border-radius: 10px; background: rgba(0, 0, 0, .22); border: 1px solid var(--line); }
@@ -778,6 +785,7 @@ const state = {
   customExercises: [],
   gymExercises: [],
   workouts: [],
+  runPlan: { days: [4, 5], km: 5 },
   heroClass: null,
   earnedTitles: [],
   activeTitle: null,
@@ -799,6 +807,7 @@ function load(data) {
   if (Array.isArray(data.customExercises)) state.customExercises = data.customExercises;
   if (Array.isArray(data.habits)) state.habits = data.habits;
   if (Array.isArray(data.workouts)) state.workouts = data.workouts.filter(w => w && typeof w.name === 'string' && Array.isArray(w.days) && Array.isArray(w.exercises));
+  if (data.runPlan && Array.isArray(data.runPlan.days) && data.runPlan.km > 0) state.runPlan = data.runPlan;
   if (Array.isArray(data.gymExercises)) state.gymExercises = data.gymExercises.filter(g => g && typeof g.name === 'string');
   if (typeof data.journeyStart === 'string') state.journeyStart = data.journeyStart;
   state.hardMode = data.hardMode === true;
@@ -1703,28 +1712,97 @@ const dayShort = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const listPt = items => items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`;
 const loggedOn = (name, date) => state.history.some(e => e.kind === 'gym' && e.gymName === name && e.date === date);
 
+let viewDay = null;
+
 function renderPlans() {
   const week = weekDates();
   const today = localDate();
   const todayIdx = week.indexOf(today);
+  const shownIdx = viewDay ?? todayIdx;
+  const isToday = shownIdx === todayIdx;
   const known = new Set(state.gymExercises.map(g => g.name));
   const plans = state.workouts.map(w => ({ ...w, exercises: w.exercises.filter(n => known.has(n)) }));
   const groupFor = name => groupOf(state.gymExercises.find(g => g.name === name));
 
   const todayBox = get('plan-today');
-  const todays = plans.filter(w => w.days.includes(todayIdx));
+  const todays = plans.filter(w => w.days.includes(shownIdx));
+  const run = state.runPlan;
+  const runShown = run.days.includes(shownIdx);
+  const runBox = () => {
+    const box = document.createElement('section');
+    box.className = 'today-plan';
+    const head = document.createElement('div');
+    head.className = 'plans-head';
+    const titles = document.createElement('div');
+    const eyebrow = document.createElement('p');
+    eyebrow.className = 'eyebrow';
+    eyebrow.textContent = isToday ? 'Corrida de hoje' : `Corrida de ${weekdayNames[shownIdx].toLowerCase()}`;
+    const h = document.createElement('h3');
+    h.textContent = `Corrida — ${quantity('running', run.km)}`;
+    titles.append(eyebrow, h);
+    if (!isToday) {
+      const note = document.createElement('p');
+      note.className = 'view-note';
+      note.textContent = 'O que você registrar agora conta para hoje.';
+      titles.append(note);
+    }
+    const km = progressFor('running', today);
+    const pill = document.createElement('span');
+    pill.className = `pill${km >= run.km ? ' done' : ''}`;
+    pill.textContent = `${quantity('running', Math.min(km, run.km))} de ${quantity('running', run.km)}`;
+    head.append(titles, pill);
+    const bar = document.createElement('div');
+    bar.className = 'bar thin';
+    const fill = document.createElement('i');
+    bar.append(fill);
+    requestAnimationFrame(() => { fill.style.width = `${Math.min(km / run.km, 1) * 100}%`; });
+    box.append(head, bar);
+    if (km < run.km) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ghost small';
+      b.style.justifySelf = 'start';
+      b.textContent = 'Registrar corrida';
+      b.onclick = () => {
+        location.hash = 'missoes';
+        kindInput.value = 'running';
+        updateForm();
+        setTimeout(() => { get('registro').scrollIntoView({ behavior: 'smooth', block: 'center' }); amountInput.focus({ preventScroll: true }); }, 60);
+      };
+      box.append(b);
+    }
+    return box;
+  };
+  const picker = document.createElement('div');
+  picker.className = 'day-view';
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', 'Ver o treino de outro dia');
+  dayShort.forEach((label, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (plans.some(w => w.days.includes(idx)) || run.days.includes(idx)) b.classList.add('has-plan');
+    if (idx === todayIdx) b.classList.add('now');
+    b.setAttribute('aria-pressed', String(idx === shownIdx));
+    b.title = `${weekdayNames[idx]}${idx === todayIdx ? ' (hoje)' : ''}`;
+    b.onclick = () => { viewDay = idx === todayIdx ? null : idx; renderPlans(); };
+    picker.append(b);
+  });
+  const withPicker = nodes => plans.length ? [picker, ...nodes] : nodes;
   if (!plans.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
     empty.textContent = 'Crie fichas para organizar seus exercícios por dia, como Treino A na segunda e quinta e Treino B na terça e sexta.';
     todayBox.replaceChildren(empty);
-  } else if (!todays.length) {
+  } else if (!todays.length && !runShown) {
     const rest = document.createElement('p');
     rest.className = 'empty';
-    rest.textContent = `Hoje (${weekdayNames[todayIdx].toLowerCase()}) não tem ficha marcada. Dia de descanso ou treino livre.`;
-    todayBox.replaceChildren(rest);
+    rest.textContent = isToday
+      ? `Hoje (${weekdayNames[todayIdx].toLowerCase()}) não tem ficha marcada. Dia de descanso ou treino livre. Toque em outro dia acima para fazer o treino dele hoje.`
+      : `${weekdayNames[shownIdx]} não tem ficha marcada.`;
+    todayBox.replaceChildren(...withPicker([rest]));
   } else {
-    todayBox.replaceChildren(...todays.map(w => {
+    todayBox.replaceChildren(...withPicker(todays.map(w => {
       const box = document.createElement('section');
       box.className = 'today-plan';
       const head = document.createElement('div');
@@ -1732,10 +1810,16 @@ function renderPlans() {
       const titles = document.createElement('div');
       const eyebrow = document.createElement('p');
       eyebrow.className = 'eyebrow';
-      eyebrow.textContent = 'Treino de hoje';
+      eyebrow.textContent = isToday ? 'Treino de hoje' : `Treino de ${weekdayNames[shownIdx].toLowerCase()}`;
       const h = document.createElement('h3');
       h.textContent = w.name;
       titles.append(eyebrow, h);
+      if (!isToday) {
+        const note = document.createElement('p');
+        note.className = 'view-note';
+        note.textContent = 'O que você registrar agora conta para hoje.';
+        titles.append(note);
+      }
       const done = w.exercises.filter(n => loggedOn(n, today)).length;
       const pill = document.createElement('span');
       pill.className = `pill${w.exercises.length && done === w.exercises.length ? ' done' : ''}`;
@@ -1780,7 +1864,7 @@ function renderPlans() {
       }
       box.append(head, bar, steps);
       return box;
-    }));
+    }).concat(runShown ? [runBox()] : [])));
   }
 
   get('plans').replaceChildren(...plans.map((w, i) => {
@@ -1813,16 +1897,17 @@ function renderPlans() {
 
     const chips = document.createElement('div');
     chips.className = 'day-chips';
-    let doneDays = 0;
+    const completedOn = week.filter(d => w.exercises.length > 0 && w.exercises.every(n => loggedOn(n, d)));
+    const doneDays = Math.min(completedOn.length, w.days.length);
     week.forEach((d, idx) => {
       const c = document.createElement('span');
       c.textContent = dayLetters[idx];
       const planned = w.days.includes(idx);
-      const complete = planned && w.exercises.length > 0 && w.exercises.every(n => loggedOn(n, d));
-      if (planned) c.classList.add('on');
-      if (complete) { c.classList.add('done'); doneDays += 1; }
+      const complete = completedOn.includes(d);
+      if (planned || complete) c.classList.add('on');
+      if (complete) c.classList.add('done');
       if (d === today) c.classList.add('now');
-      c.title = `${weekdayNames[idx]}${planned ? complete ? ' · ficha completa' : ' · dia da ficha' : ''}`;
+      c.title = `${weekdayNames[idx]}${complete ? planned ? ' · ficha completa' : ' · ficha feita neste dia' : planned ? ' · dia da ficha' : ''}`;
       chips.append(c);
     });
     chips.setAttribute('role', 'img');
@@ -1848,7 +1933,46 @@ function renderPlans() {
     }
     card.append(top, chips, meta, ex);
     return card;
-  }));
+  }), runCard());
+
+  function runCard() {
+    const card = document.createElement('article');
+    card.className = `plan${run.days.includes(todayIdx) ? ' is-today' : ''}`;
+    card.style.setProperty('--i', plans.length);
+    const top = document.createElement('div');
+    top.className = 'plan-top';
+    const name = document.createElement('strong');
+    name.textContent = `Corrida — ${quantity('running', run.km)}`;
+    top.append(name);
+    const chips = document.createElement('div');
+    chips.className = 'day-chips';
+    const doneOn = week.filter(d => progressFor('running', d) >= run.km);
+    week.forEach((d, idx) => {
+      const c = document.createElement('span');
+      c.textContent = dayLetters[idx];
+      const planned = run.days.includes(idx);
+      const complete = doneOn.includes(d);
+      if (planned || complete) c.classList.add('on');
+      if (complete) c.classList.add('done');
+      if (d === today) c.classList.add('now');
+      c.title = `${weekdayNames[idx]}${complete ? ` · ${quantity('running', run.km)} feitos` : planned ? ' · dia de corrida' : ''}`;
+      chips.append(c);
+    });
+    chips.setAttribute('role', 'img');
+    chips.setAttribute('aria-label', `Dias de corrida: ${listPt(run.days.map(d => weekdayNames[d].toLowerCase()))}`);
+    const meta = document.createElement('p');
+    meta.className = 'plan-meta';
+    const doneDays = Math.min(doneOn.length, run.days.length);
+    meta.textContent = `${listPt(run.days.map(d => dayShort[d]))} · ${doneDays} de ${run.days.length} ${run.days.length === 1 ? 'corrida feita' : 'corridas feitas'} nesta semana`;
+    const ex = document.createElement('ul');
+    ex.className = 'plan-ex';
+    const li = document.createElement('li');
+    li.style.setProperty('--c', 'var(--g-costas)');
+    li.textContent = `${quantity('running', run.km)} por dia · registre em Missões`;
+    ex.append(li);
+    card.append(top, chips, meta, ex);
+    return card;
+  }
 }
 
 function openPlanForm(id = null) {
@@ -2334,17 +2458,26 @@ get('import').onclick = () => {
 
 /* Workouts sent in the chat, added once per browser or account. */
 const seeds = [
-  { id: 'mfit-2026-11-23', title: 'Treinos do MFIT', data: {"history":[{"kind":"gym","gymName":"Pulldown com Corda","group":"costas","sets":4,"reps":10,"weight":45,"date":"2026-11-23"},{"kind":"gym","gymName":"Puxada Alta Articulada","group":"costas","sets":4,"reps":10,"weight":35,"date":"2026-11-23"},{"kind":"gym","gymName":"Puxada Neutra Triângulo","group":"costas","sets":4,"reps":10,"weight":50,"date":"2026-11-23"},{"kind":"gym","gymName":"Remada Curvada Máquina Peg. Pronada","group":"costas","sets":4,"reps":10,"weight":20,"date":"2026-11-23"},{"kind":"gym","gymName":"Remada Row Articulada Supinada","group":"costas","sets":4,"reps":10,"weight":25,"date":"2026-11-23"},{"kind":"gym","gymName":"Rosca Direta Barra W","group":"bracos","sets":4,"reps":10,"weight":20,"date":"2026-11-23"},{"kind":"gym","gymName":"Abdominal Supra com Corda na Polia","group":"core","sets":4,"reps":10,"weight":55,"date":"2026-11-23"},{"kind":"gym","gymName":"Crucifixo Máquina","group":"peito","sets":5,"reps":10,"weight":93,"date":"2026-11-24"},{"kind":"gym","gymName":"Supino Reto Sentado Articulado","group":"peito","sets":4,"reps":10,"weight":25,"date":"2026-11-24"},{"kind":"gym","gymName":"Supino Inclinado Articulado","group":"peito","sets":4,"reps":10,"weight":25,"date":"2026-11-24"},{"kind":"gym","gymName":"Crucifixo Inclinado Articulado","group":"peito","sets":4,"reps":10,"weight":10,"date":"2026-11-24"},{"kind":"gym","gymName":"Elevação Frontal na Polia com Corda","group":"ombros","sets":3,"reps":10,"weight":17.5,"date":"2026-11-24"},{"kind":"gym","gymName":"Elevação Lateral em Pé Máquina","group":"ombros","sets":3,"reps":10,"weight":40,"date":"2026-11-24"},{"kind":"gym","gymName":"Tríceps na Polia com Corda","group":"bracos","sets":4,"reps":10,"weight":50,"date":"2026-11-24"}],"workouts":[{"name":"Segunda — Dorsal + Bíceps + Abd","days":[0],"exercises":["Pulldown com Corda","Puxada Alta Articulada","Puxada Neutra Triângulo","Remada Curvada Máquina Peg. Pronada","Remada Row Articulada Supinada","Rosca Direta Barra W","Abdominal Supra com Corda na Polia"]},{"name":"Terça — Peitoral + Deltoides + Tríceps","days":[1],"exercises":["Crucifixo Máquina","Supino Reto Sentado Articulado","Supino Inclinado Articulado","Crucifixo Inclinado Articulado","Elevação Frontal na Polia com Corda","Elevação Lateral em Pé Máquina","Tríceps na Polia com Corda"]}]} }
+  { id: 'mfit-2026-11-23', title: 'Treinos do MFIT', data: {"history":[{"kind":"gym","gymName":"Pulldown com Corda","group":"costas","sets":4,"reps":10,"weight":45,"date":"2026-11-23"},{"kind":"gym","gymName":"Puxada Alta Articulada","group":"costas","sets":4,"reps":10,"weight":35,"date":"2026-11-23"},{"kind":"gym","gymName":"Puxada Neutra Triângulo","group":"costas","sets":4,"reps":10,"weight":50,"date":"2026-11-23"},{"kind":"gym","gymName":"Remada Curvada Máquina Peg. Pronada","group":"costas","sets":4,"reps":10,"weight":20,"date":"2026-11-23"},{"kind":"gym","gymName":"Remada Row Articulada Supinada","group":"costas","sets":4,"reps":10,"weight":25,"date":"2026-11-23"},{"kind":"gym","gymName":"Rosca Direta Barra W","group":"bracos","sets":4,"reps":10,"weight":20,"date":"2026-11-23"},{"kind":"gym","gymName":"Abdominal Supra com Corda na Polia","group":"core","sets":4,"reps":10,"weight":55,"date":"2026-11-23"},{"kind":"gym","gymName":"Crucifixo Máquina","group":"peito","sets":5,"reps":10,"weight":93,"date":"2026-11-24"},{"kind":"gym","gymName":"Supino Reto Sentado Articulado","group":"peito","sets":4,"reps":10,"weight":25,"date":"2026-11-24"},{"kind":"gym","gymName":"Supino Inclinado Articulado","group":"peito","sets":4,"reps":10,"weight":25,"date":"2026-11-24"},{"kind":"gym","gymName":"Crucifixo Inclinado Articulado","group":"peito","sets":4,"reps":10,"weight":10,"date":"2026-11-24"},{"kind":"gym","gymName":"Elevação Frontal na Polia com Corda","group":"ombros","sets":3,"reps":10,"weight":17.5,"date":"2026-11-24"},{"kind":"gym","gymName":"Elevação Lateral em Pé Máquina","group":"ombros","sets":3,"reps":10,"weight":40,"date":"2026-11-24"},{"kind":"gym","gymName":"Tríceps na Polia com Corda","group":"bracos","sets":4,"reps":10,"weight":50,"date":"2026-11-24"}],"workouts":[{"name":"Segunda — Dorsal + Bíceps + Abd","days":[0],"exercises":["Pulldown com Corda","Puxada Alta Articulada","Puxada Neutra Triângulo","Remada Curvada Máquina Peg. Pronada","Remada Row Articulada Supinada","Rosca Direta Barra W","Abdominal Supra com Corda na Polia"]},{"name":"Terça — Peitoral + Deltoides + Tríceps","days":[1],"exercises":["Crucifixo Máquina","Supino Reto Sentado Articulado","Supino Inclinado Articulado","Crucifixo Inclinado Articulado","Elevação Frontal na Polia com Corda","Elevação Lateral em Pé Máquina","Tríceps na Polia com Corda"]}]} },
+  { id: 'pernas-2026-12-01', title: 'Treinos de quarta e quinta', message: 'Fichas de pernas adicionadas para quarta e quinta.', data: {"history": [], "gymExercises": [{"name": "Agachamento no Smith", "group": "pernas", "target": 1}, {"name": "Leg Press 45°", "group": "pernas", "target": 1}, {"name": "Extensora na Máquina", "group": "pernas", "target": 1}, {"name": "Afundo com Halteres", "group": "pernas", "target": 1}, {"name": "Cadeira Adutora", "group": "pernas", "target": 1}, {"name": "Panturrilha em Pé na Máquina", "group": "pernas", "target": 1}, {"name": "Stiff com Barra", "group": "pernas", "target": 1}, {"name": "Mesa Flexora", "group": "pernas", "target": 1}, {"name": "Cadeira Flexora", "group": "pernas", "target": 1}, {"name": "Elevação Pélvica na Máquina", "group": "pernas", "target": 1}, {"name": "Cadeira Abdutora", "group": "pernas", "target": 1}, {"name": "Panturrilha Sentada", "group": "pernas", "target": 1}, {"name": "Abdominal Infra na Paralela", "group": "core", "target": 1}], "workouts": [{"name": "Quarta — Quadríceps + Panturrilha", "days": [2], "exercises": ["Agachamento no Smith", "Leg Press 45°", "Extensora na Máquina", "Afundo com Halteres", "Cadeira Adutora", "Panturrilha em Pé na Máquina"]}, {"name": "Quinta — Posterior + Glúteos + Abd", "days": [3], "exercises": ["Stiff com Barra", "Mesa Flexora", "Cadeira Flexora", "Elevação Pélvica na Máquina", "Cadeira Abdutora", "Panturrilha Sentada", "Abdominal Infra na Paralela"]}]} },
+  { id: 'quinta-superior-2026-12-01', title: 'Quinta mudou', message: 'Quinta agora é ombros, braços e abdômen. Quarta virou pernas completo.', removeWorkouts: ['Quarta — Quadríceps + Panturrilha', 'Quinta — Posterior + Glúteos + Abd'], removeExercises: ['Afundo com Halteres', 'Cadeira Adutora', 'Cadeira Flexora', 'Cadeira Abdutora', 'Panturrilha Sentada'], data: {"history": [], "gymExercises": [{"name": "Agachamento no Smith", "group": "pernas", "target": 1}, {"name": "Leg Press 45°", "group": "pernas", "target": 1}, {"name": "Extensora na Máquina", "group": "pernas", "target": 1}, {"name": "Stiff com Barra", "group": "pernas", "target": 1}, {"name": "Mesa Flexora", "group": "pernas", "target": 1}, {"name": "Elevação Pélvica na Máquina", "group": "pernas", "target": 1}, {"name": "Panturrilha em Pé na Máquina", "group": "pernas", "target": 1}, {"name": "Desenvolvimento com Halteres", "group": "ombros", "target": 1}, {"name": "Elevação Lateral com Halteres", "group": "ombros", "target": 1}, {"name": "Crucifixo Inverso na Máquina", "group": "ombros", "target": 1}, {"name": "Rosca Alternada com Halteres", "group": "bracos", "target": 1}, {"name": "Rosca Martelo", "group": "bracos", "target": 1}, {"name": "Tríceps Francês com Halter", "group": "bracos", "target": 1}, {"name": "Abdominal Infra na Paralela", "group": "core", "target": 1}], "workouts": [{"name": "Quarta — Pernas Completo", "days": [2], "exercises": ["Agachamento no Smith", "Leg Press 45°", "Extensora na Máquina", "Stiff com Barra", "Mesa Flexora", "Elevação Pélvica na Máquina", "Panturrilha em Pé na Máquina"]}, {"name": "Quinta — Ombros + Braços + Abd", "days": [3], "exercises": ["Desenvolvimento com Halteres", "Elevação Lateral com Halteres", "Crucifixo Inverso na Máquina", "Rosca Alternada com Halteres", "Rosca Martelo", "Tríceps Francês com Halter", "Abdominal Infra na Paralela"]}]} },
+  { id: 'quinta-cardio-2026-12-01', title: 'Cardio na quinta', message: 'Quinta agora termina com 20 min de esteira ou bike.', removeWorkouts: ['Quinta — Ombros + Braços + Abd'], data: {"history": [], "gymExercises": [{"name": "Cardio 20 min (Esteira ou Bike)", "group": "outros", "target": 1}], "workouts": [{"name": "Quinta — Ombros + Braços + Abd", "days": [3], "exercises": ["Desenvolvimento com Halteres", "Elevação Lateral com Halteres", "Crucifixo Inverso na Máquina", "Rosca Alternada com Halteres", "Rosca Martelo", "Tríceps Francês com Halter", "Abdominal Infra na Paralela", "Cardio 20 min (Esteira ou Bike)"]}]} }
 ];
 function applySeeds() {
   const applied = Array.isArray(state.appliedSeeds) ? state.appliedSeeds : [];
   for (const seed of seeds) {
     if (applied.includes(seed.id)) continue;
     const before = standing();
+    if (seed.removeWorkouts) state.workouts = state.workouts.filter(w => !seed.removeWorkouts.includes(w.name));
+    if (seed.removeExercises) {
+      const inPlans = new Set([...state.workouts, ...seed.data.workouts].flatMap(w => w.exercises));
+      const logged = new Set(state.history.filter(e => e.kind === 'gym').map(e => e.gymName));
+      state.gymExercises = state.gymExercises.filter(g => !seed.removeExercises.includes(g.name) || inPlans.has(g.name) || logged.has(g.name));
+    }
     const r = mergeRecords(seed.data, { appliedSeeds: [...applied, seed.id] });
     applied.push(seed.id);
     if (r && (r.added || r.plans)) {
-      toast(seed.title, `${r.added} ${r.added === 1 ? 'registro adicionado' : 'registros adicionados'} à academia de segunda e terça.`, 'big');
+      toast(seed.title, seed.message || `${r.added} ${r.added === 1 ? 'registro adicionado' : 'registros adicionados'} à academia de segunda e terça.`, 'big');
       celebrate(before);
     }
   }
