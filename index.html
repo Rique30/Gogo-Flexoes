@@ -2028,14 +2028,16 @@ function renderGym() {
   const inWeek = state.history.filter(e => e.kind === 'gym' && e.date >= week[0] && e.date <= week[6]);
   const gymDays = new Set(inWeek.map(e => e.date));
   const sets = inWeek.reduce((t, e) => t + e.sets, 0);
-  const volume = inWeek.reduce((t, e) => t + e.sets * e.reps * (e.weight || 0), 0);
+  const knownNames = new Set(state.gymExercises.map(g => g.name));
+  const planList = state.workouts.map(w => w.exercises.filter(n => knownNames.has(n) || isCardioName(n))).filter(ex => ex.length);
+  const plansDone = planList.filter(ex => week.some(d => ex.every(n => loggedOn(n, d)))).length;
   const met = state.gymExercises.filter(g => new Set(inWeek.filter(e => e.gymName === g.name).map(e => e.date)).size >= g.target).length;
   get('gym-week-range').textContent = `Semana de ${br(week[0]).slice(0, 5)} a ${br(week[6]).slice(0, 5)}`;
 
   get('gym-kpis').replaceChildren(...[
     ['Idas à academia', gymDays.size, gymDays.size === 1 ? 'dia' : 'dias'],
     ['Séries', sets, ''],
-    ['Volume', fmt(volume), 'kg'],
+    ['Fichas completas', `${plansDone}/${planList.length}`, ''],
     ['Metas batidas', `${met}/${state.gymExercises.length}`, '']
   ].map(([name, value, unit]) => {
     const wrap = document.createElement('div');
