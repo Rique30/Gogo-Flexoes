@@ -602,7 +602,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
         <button type="button" class="switch" id="hard-toggle" role="switch" aria-checked="false" aria-labelledby="hard-title"></button>
       </div>
       <ul class="rules">
-        <li>As metas das missões sobem: 30 flexões, 30 agachamentos e 4 km de corrida.</li>
+        <li>As metas das missões sobem: 30 flexões, 50 abdominais e 4 km de corrida.</li>
         <li>Cada missão concluída vale 40 XP de bônus em vez de 20.</li>
         <li>Cada dia perdido tira 30 XP.</li>
         <li>Perder 2 dias seguidos recomeça a jornada no Dia 1.</li>
@@ -706,7 +706,7 @@ textarea { width: 100%; min-height: 9rem; font: .78rem/1.45 ui-monospace, "SFMon
 const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', running: 'Corrida' };
 const missions = [
   { kind: 'pushups', goal: 10 },
-  { kind: 'squats', goal: 15 },
+  { kind: 'situps', goal: 50 },
   { kind: 'running', goal: 1 }
 ];
 const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -868,7 +868,7 @@ async function connect() {
 
 /* Rules */
 const isHard = date => state.hardMode && state.hardModeSince && date >= state.hardModeSince;
-const hardGoals = { pushups: 30, squats: 30, running: 4 };
+const hardGoals = { pushups: 30, situps: 50, running: 4 };
 const goalFor = (kind, date) => isHard(date) ? hardGoals[kind] : missions.find(m => m.kind === kind).goal;
 const classes = {
   aura: { name: 'Usuário de Aura', attr: 'Força', color: '#e39a7c', icon: '<path d="M14.5 3.5l6 6-9 9-3-3-3 3-2-2 3-3-3-3z"/>', lore: 'Canaliza a mana no reforço do próprio corpo. Pensa em corpo, instinto e impacto.', perk: '+15% de XP em flexões, agachamentos, abdominais e exercícios próprios.', boost: { reps: .15 } },
@@ -2365,7 +2365,7 @@ get('hard-toggle').onclick = () => {
     toast('Modo Difícil desativado', 'As metas voltam ao normal a partir de hoje.');
   } else {
     save({ hardMode: true, hardModeSince: addDays(today, 1), settledThrough: today, hardMisses: 0 });
-    toast('Modo Difícil ativado', 'Começa amanhã: 30 flexões, 30 agachamentos e 4 km, com bônus em dobro. Não perca 2 dias seguidos.', 'bad');
+    toast('Modo Difícil ativado', 'Começa amanhã: 30 flexões, 50 abdominais e 4 km, com bônus em dobro. Não perca 2 dias seguidos.', 'bad');
   }
   render();
 };
@@ -2463,13 +2463,15 @@ const seeds = [
   { id: 'quinta-superior-2026-12-01', title: 'Quinta mudou', message: 'Quinta agora é ombros, braços e abdômen. Quarta virou pernas completo.', removeWorkouts: ['Quarta — Quadríceps + Panturrilha', 'Quinta — Posterior + Glúteos + Abd'], removeExercises: ['Afundo com Halteres', 'Cadeira Adutora', 'Cadeira Flexora', 'Cadeira Abdutora', 'Panturrilha Sentada'], data: {"history": [], "gymExercises": [{"name": "Agachamento no Smith", "group": "pernas", "target": 1}, {"name": "Leg Press 45°", "group": "pernas", "target": 1}, {"name": "Extensora na Máquina", "group": "pernas", "target": 1}, {"name": "Stiff com Barra", "group": "pernas", "target": 1}, {"name": "Mesa Flexora", "group": "pernas", "target": 1}, {"name": "Elevação Pélvica na Máquina", "group": "pernas", "target": 1}, {"name": "Panturrilha em Pé na Máquina", "group": "pernas", "target": 1}, {"name": "Desenvolvimento com Halteres", "group": "ombros", "target": 1}, {"name": "Elevação Lateral com Halteres", "group": "ombros", "target": 1}, {"name": "Crucifixo Inverso na Máquina", "group": "ombros", "target": 1}, {"name": "Rosca Alternada com Halteres", "group": "bracos", "target": 1}, {"name": "Rosca Martelo", "group": "bracos", "target": 1}, {"name": "Tríceps Francês com Halter", "group": "bracos", "target": 1}, {"name": "Abdominal Infra na Paralela", "group": "core", "target": 1}], "workouts": [{"name": "Quarta — Pernas Completo", "days": [2], "exercises": ["Agachamento no Smith", "Leg Press 45°", "Extensora na Máquina", "Stiff com Barra", "Mesa Flexora", "Elevação Pélvica na Máquina", "Panturrilha em Pé na Máquina"]}, {"name": "Quinta — Ombros + Braços + Abd", "days": [3], "exercises": ["Desenvolvimento com Halteres", "Elevação Lateral com Halteres", "Crucifixo Inverso na Máquina", "Rosca Alternada com Halteres", "Rosca Martelo", "Tríceps Francês com Halter", "Abdominal Infra na Paralela"]}]} },
   { id: 'quinta-cardio-2026-12-01', title: 'Cardio na quinta', message: 'Quinta agora termina com 20 min de esteira ou bike.', removeWorkouts: ['Quinta — Ombros + Braços + Abd'], data: {"history": [], "gymExercises": [{"name": "Cardio 20 min (Esteira ou Bike)", "group": "outros", "target": 1}], "workouts": [{"name": "Quinta — Ombros + Braços + Abd", "days": [3], "exercises": ["Desenvolvimento com Halteres", "Elevação Lateral com Halteres", "Crucifixo Inverso na Máquina", "Rosca Alternada com Halteres", "Rosca Martelo", "Tríceps Francês com Halter", "Abdominal Infra na Paralela", "Cardio 20 min (Esteira ou Bike)"]}]} },
   { id: 'semana-2026-11-23', title: 'Semana de 23 a 29/11', message: 'Pernas (25), corrida de 5,1 km (26), 30 flexões e 50 abdominais (27), ombros e braços (28) e corrida de 5,07 km (29).', data: {"history": [{"kind": "gym", "gymName": "Agachamento no Smith", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Leg Press 45°", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Extensora na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Stiff com Barra", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Mesa Flexora", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Elevação Pélvica na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "gym", "gymName": "Panturrilha em Pé na Máquina", "group": "pernas", "sets": 4, "reps": 10, "date": "2026-11-25"}, {"kind": "running", "amount": 5.1, "date": "2026-11-26"}, {"kind": "pushups", "amount": 30, "date": "2026-11-27"}, {"kind": "situps", "amount": 50, "date": "2026-11-27"}, {"kind": "gym", "gymName": "Desenvolvimento com Halteres", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Elevação Lateral com Halteres", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Crucifixo Inverso na Máquina", "group": "ombros", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Rosca Alternada com Halteres", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Rosca Martelo", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Tríceps Francês com Halter", "group": "bracos", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "gym", "gymName": "Abdominal Infra na Paralela", "group": "core", "sets": 4, "reps": 10, "date": "2026-11-28"}, {"kind": "running", "amount": 5.07, "date": "2026-11-29"}]} },
-  { id: 'flexoes-abd-2026-11-30', title: 'Flexões e abdominais', message: '30 flexões e 50 abdominais em todos os dias de 23 a 30/11, e a corrida de 5 km do dia 30.', data: {"history": [{"kind": "pushups", "amount": 30, "date": "2026-11-23"}, {"kind": "situps", "amount": 50, "date": "2026-11-23"}, {"kind": "pushups", "amount": 30, "date": "2026-11-24"}, {"kind": "situps", "amount": 50, "date": "2026-11-24"}, {"kind": "pushups", "amount": 30, "date": "2026-11-25"}, {"kind": "situps", "amount": 50, "date": "2026-11-25"}, {"kind": "pushups", "amount": 30, "date": "2026-11-26"}, {"kind": "situps", "amount": 50, "date": "2026-11-26"}, {"kind": "pushups", "amount": 30, "date": "2026-11-28"}, {"kind": "situps", "amount": 50, "date": "2026-11-28"}, {"kind": "pushups", "amount": 30, "date": "2026-11-29"}, {"kind": "situps", "amount": 50, "date": "2026-11-29"}, {"kind": "pushups", "amount": 30, "date": "2026-11-30"}, {"kind": "situps", "amount": 50, "date": "2026-11-30"}, {"kind": "running", "amount": 5, "date": "2026-11-30"}]} }
+  { id: 'flexoes-abd-2026-11-30', title: 'Flexões e abdominais', message: '30 flexões e 50 abdominais em todos os dias de 23 a 30/11, e a corrida de 5 km do dia 30.', data: {"history": [{"kind": "pushups", "amount": 30, "date": "2026-11-23"}, {"kind": "situps", "amount": 50, "date": "2026-11-23"}, {"kind": "pushups", "amount": 30, "date": "2026-11-24"}, {"kind": "situps", "amount": 50, "date": "2026-11-24"}, {"kind": "pushups", "amount": 30, "date": "2026-11-25"}, {"kind": "situps", "amount": 50, "date": "2026-11-25"}, {"kind": "pushups", "amount": 30, "date": "2026-11-26"}, {"kind": "situps", "amount": 50, "date": "2026-11-26"}, {"kind": "pushups", "amount": 30, "date": "2026-11-28"}, {"kind": "situps", "amount": 50, "date": "2026-11-28"}, {"kind": "pushups", "amount": 30, "date": "2026-11-29"}, {"kind": "situps", "amount": 50, "date": "2026-11-29"}, {"kind": "pushups", "amount": 30, "date": "2026-11-30"}, {"kind": "situps", "amount": 50, "date": "2026-11-30"}, {"kind": "running", "amount": 5, "date": "2026-11-30"}]} },
+  { id: 'estudos-2026-12-01', title: 'Hábito: Estudar', message: 'Estudos de segunda (30/11) e terça (01/12) marcados. Disciplina subiu.', addHabits: ['Estudar'], data: {"history": [{"kind": "habit", "habitName": "Estudar", "date": "2026-11-30", "xp": 15}, {"kind": "habit", "habitName": "Estudar", "date": "2026-12-01", "xp": 15}]} }
 ];
 function applySeeds() {
   const applied = Array.isArray(state.appliedSeeds) ? state.appliedSeeds : [];
   for (const seed of seeds) {
     if (applied.includes(seed.id)) continue;
     const before = standing();
+    if (seed.addHabits) state.habits = [...state.habits, ...seed.addHabits.filter(n => !nameTaken(n, state.habits))];
     if (seed.removeWorkouts) state.workouts = state.workouts.filter(w => !seed.removeWorkouts.includes(w.name));
     if (seed.removeExercises) {
       const inPlans = new Set([...state.workouts, ...seed.data.workouts].flatMap(w => w.exercises));
