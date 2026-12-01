@@ -17,3 +17,7 @@ Aplicativo web em português para treinar no mundo de **Sombras do Destino**: re
 Abra `index.html` no navegador ou publique o arquivo na raiz do GitHub Pages. É um arquivo único, sem dependências além das fontes do Google Fonts.
 
 Os dados ficam no armazenamento local do navegador. Registros antigos do Rank Ativo e do Gogo Flex na mesma origem continuam aparecendo.
+
+## Banco de dados (Vercel + Neon)
+
+No Vercel, a função `api/estado.js` salva o estado do app no Neon (variável `DATABASE_URL`, criada ao ligar o banco ao projeto). Em Ajustes → Sincronizar com o banco, escolha um PIN; use o mesmo PIN em todos os aparelhos. O PIN não é guardado: a linha da tabela `rank_ativo_state` usa um hash dele.
