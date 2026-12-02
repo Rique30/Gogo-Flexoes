@@ -2646,7 +2646,7 @@ function renderPlans() {
       start.type = 'button';
       start.className = 'start-btn';
       start.textContent = session?.planName === w.name ? 'Continuar treino' : 'Iniciar treino';
-      start.onclick = () => (session?.planName === w.name ? openSession() : startSession(w.name));
+      start.onclick = () => (session?.planName === w.name ? openSession() : startWorkout(w.name));
       box.append(head, bar, start, steps);
       return box;
     }).concat(runShown ? [runBox()] : [])));
@@ -3207,7 +3207,7 @@ const clock = ms => {
   const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
   return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(sec).padStart(2, '0')}`;
 };
-function startSession(planName) {
+function startWorkout(planName) {
   const plan = state.workouts.find(w => w.name === planName);
   if (!plan) return;
   if (session && !confirm('Já existe um treino em andamento. Começar outro e descartar o atual?')) { openSession(); return; }
@@ -3632,6 +3632,7 @@ get('login-form').addEventListener('submit', async event => {
     const result = await api('api/auth', 'POST', { action: loginMode === 'login' ? 'login' : 'register', name, password }, '');
     await startSession(result.token, result.name, !!result.created);
     get('login-password').value = '';
+    fb.textContent = '';
     toast(result.created ? 'Conta criada' : `Bem-vindo, ${result.name}`, result.created ? 'Seus dados deste aparelho foram salvos na sua conta.' : 'Seus dados foram carregados do banco.', 'big');
   } catch (error) {
     fb.textContent = error.code === 'no_database' ? 'O banco ainda não está ligado ao app no Vercel.' : error.message || 'Não foi possível entrar. Tente de novo.';
