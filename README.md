@@ -5,9 +5,9 @@ Aplicativo web em português para treinar no mundo de **Sombras do Destino**: re
 ## Abas
 
 - **Início:** emblema do anel atual, nível (até 100), XP, atributos (Força, Resistência e Disciplina), resumo do dia e meta de 4 dias de treino por semana.
-- **Missões:** metas diárias de flexões, abdominais e corrida, hábitos com dias escolhidos (crie em Missões ou Ajustes) e registro de atividades.
+- **Missões:** metas diárias de flexões, abdominais e prancha (a corrida fica como treino), hábitos com dias escolhidos (crie em Missões ou Ajustes) e registro de atividades.
 - **Academia:** exercícios por grupo muscular, séries, repetições e carga, recordes, gráfico da semana, quantas vezes cada exercício foi feito na semana e fichas de treino com dias da semana (dá para ver a ficha de outro dia e fazê-la hoje) e plano de corrida de 5 km na sexta e no sábado.
-- **Jornada:** jornada de 66 dias (cada quadradinho mostra a data; o dia fica completo com uma ficha da Academia terminada ou com todas as missões, mais os hábitos do dia) com sequência de dias seguidos e Modo Difícil (30 flexões, 50 abdominais e 4 km, bônus em dobro, dias perdidos tiram XP e 2 dias perdidos seguidos recomeçam a jornada).
+- **Jornada:** jornada de 66 dias (cada quadradinho mostra a data; o dia fica completo com uma ficha da Academia terminada ou com todas as missões; hábitos não contam) com sequência de dias seguidos e Modo Difícil (30 flexões, 50 abdominais e 2 min de prancha, bônus em dobro, dias perdidos tiram XP e 2 dias perdidos seguidos recomeçam a jornada).
 - **Anéis:** do 1º Anel (Bronze, Despertar) ao 6º Anel (Diamante, Ápice Convencional), com Graus 1 a 3, Mestre e Soberano.
 - **Poderes:** caminhos (classes) com bônus de XP, habilidades que se ativam por nível e títulos conquistados por marcos, até Ascendente.
 - **Histórico** e **Ajustes:** registros agrupados por dia, exercícios e hábitos próprios e backup em JSON.
