@@ -190,8 +190,9 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .streak { display: flex; align-items: center; gap: .5rem; font-weight: 800; color: var(--gold); }
 .streak svg { animation: flicker 2.4s ease-in-out infinite; }
 @keyframes flicker { 50% { transform: scale(1.08) rotate(-3deg); opacity: .85; } }
-.days { list-style: none; padding: 0; margin: 1rem 0 .75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; }
-.days li { aspect-ratio: 1; display: grid; place-items: center; border-radius: 8px; font-size: .72rem; font-weight: 700; color: var(--muted); background: #0f0808; border: 1px solid var(--line); font-variant-numeric: tabular-nums; animation: cell .4s var(--ease) both; animation-delay: calc(var(--i) * 9ms); }
+.days { list-style: none; padding: 0; margin: 1rem 0 .75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+.days li { aspect-ratio: 1; display: grid; place-content: center; justify-items: center; gap: 1px; line-height: 1.1; border-radius: 8px; font-size: .72rem; font-weight: 700; color: var(--muted); background: #0f0808; border: 1px solid var(--line); font-variant-numeric: tabular-nums; animation: cell .4s var(--ease) both; animation-delay: calc(var(--i) * 9ms); }
+.days li small { font-size: .56rem; font-weight: 600; opacity: .75; letter-spacing: -.01em; }
 .days li.done { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
 .days li.missed { background: var(--missed); color: #ff9a9f; border-color: var(--missed-line); }
 .days li.today { outline: 2px solid var(--gold); outline-offset: 1px; color: var(--text); }
@@ -745,7 +746,7 @@ body.locked { overflow: hidden; }
   <section class="panel" id="jornada" aria-labelledby="journey-title" hidden>
     <div class="panel-head">
       <div><p class="eyebrow">Jornada de 66 dias</p><h2 id="journey-title">Sua jornada</h2></div>
-      <p>Um dia fica completo quando todas as missões e hábitos daquele dia são concluídos.</p>
+      <p>Um dia fica completo quando você termina uma ficha da Academia ou todas as missões, e faz os hábitos daquele dia.</p>
     </div>
     <section class="card">
       <div class="journey-head">
@@ -1173,7 +1174,8 @@ const asData = data => (typeof data === 'string' ? JSON.parse(data) : data);
 function mergeState(server) {
   server = asData(server) || {};
   const local = JSON.parse(JSON.stringify(state));
-  const merged = { ...server, ...local };
+  // Lists are joined below; single settings (journey start, Hard Mode…) keep the account's value.
+  const merged = { ...local, ...server };
   merged.history = unionBy(local.history, server.history, entryId).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
   const serverApple = new Map((server.history || []).filter(e => e.kind === 'calories' && e.source === 'apple').map(e => [e.date, entryId(e)]));
   const seenApple = new Set();
@@ -1185,7 +1187,7 @@ function mergeState(server) {
     return true;
   });
   merged.habits = unionBy(local.habits, server.habits, x => x);
-  merged.habitMeta = { ...(server.habitMeta || {}), ...(local.habitMeta || {}) };
+  merged.habitMeta = { ...(local.habitMeta || {}), ...(server.habitMeta || {}) };
   merged.workouts = unionBy(local.workouts, server.workouts, w => w.name);
   merged.gymExercises = unionBy(local.gymExercises, server.gymExercises, g => g.name);
   merged.customExercises = unionBy(local.customExercises, server.customExercises, x => x);
@@ -1456,9 +1458,30 @@ function habitDue(name, date) {
   return habitDays(name).includes(weekIdx(date));
 }
 const habitDaysText = name => habitDays(name).length === 7 ? 'Todo dia' : listPt(habitDays(name).map(d => dayShort[d]));
+// A finished gym plan (every exercise of one plan logged that day) also completes the day.
+function planDoneOn(date) {
+  const known = new Set(state.gymExercises.map(g => g.name));
+  const day = state.history.filter(e => e.date === date && (e.kind === 'gym' || e.kind === 'cardio'));
+  if (!day.length) return false;
+  const did = name => day.some(e => (e.kind === 'gym' && e.gymName === name) || (isCardioName(name) && e.kind === 'cardio'));
+  return state.workouts.some(w => {
+    const names = w.exercises.filter(n => known.has(n) || isCardioName(n));
+    return names.length > 0 && names.every(did);
+  });
+}
 function dayComplete(date) {
-  return missions.every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date))
-    && state.habits.every(name => !habitDue(name, date) || habitDone(name, date));
+  const trained = planDoneOn(date) || missions.every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date));
+  return trained && state.habits.every(name => !habitDue(name, date) || habitDone(name, date));
+}
+// Gives back Hard Mode penalties for days that now count as complete (for example a
+// day with a finished gym plan, which did not count before).
+function refundPenalties() {
+  const refunded = state.history.filter(e => e.kind === 'penalty' && dayComplete(e.date));
+  if (!refunded.length) return 0;
+  state.history = state.history.filter(e => !refunded.includes(e));
+  const yesterday = addDays(localDate(), -1);
+  if (!state.history.some(e => e.kind === 'penalty' && e.date === yesterday)) state.hardMisses = 0;
+  return refunded.reduce((t, e) => t - e.xp, 0);
 }
 const totalXp = () => Math.max(0, state.history.reduce((sum, e) => sum + e.xp, 0));
 function standing(xp = totalXp()) {
@@ -1473,6 +1496,11 @@ function standing(xp = totalXp()) {
 function settle(quiet = false) {
   const today = localDate();
   const yesterday = addDays(today, -1);
+  const back = refundPenalties();
+  if (back) {
+    persist();
+    if (!quiet) toast(`+${back} XP devolvidos`, 'Dias com a ficha da Academia completa agora contam na jornada.', 'big');
+  }
   if (!state.hardMode) {
     state.settledThrough = yesterday;
     return;
@@ -1748,7 +1776,11 @@ function renderJourney(animateGrid) {
     if (date === today) cell.classList.add('today');
     cell.style.setProperty('--i', animateGrid ? i : 0);
     if (!animateGrid) cell.style.animation = 'none';
-    cell.textContent = i + 1;
+    const num = document.createElement('span');
+    num.textContent = i + 1;
+    const when = document.createElement('small');
+    when.textContent = br(date).slice(0, 5);
+    cell.append(num, when);
     cell.title = `Dia ${i + 1} · ${br(date)} · ${status}`;
     return cell;
   }));
