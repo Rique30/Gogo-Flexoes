@@ -9,9 +9,38 @@ const raw = process.env.POSTGRES_URL || process.env.DATABASE_URL || process.env.
 function connect(text) {
   const url = new URL(text);
   url.search = ''; // drop sslmode and provider-specific flags; SSL is set below
-  return postgres(url.toString(), { ssl: 'require', prepare: false, max: 1, idle_timeout: 20, connect_timeout: 10 });
+  return postgres(url.toString(), { ssl: 'require', prepare: false, max: 1, idle_timeout: 5, max_lifetime: 60, connect_timeout: 8 });
 }
-export const sql = raw ? connect(raw) : null;
+// Vercel freezes the function between requests. A connection kept from before the
+// freeze can be dead without the driver noticing, and a query on it then waits
+// forever (the login stayed on "Entrando…"). Each query gets a time limit; when it
+// runs out, the connection is dropped and the query runs once more on a new one.
+const QUERY_LIMIT_MS = 8000;
+let client = raw ? connect(raw) : null;
+function reset() {
+  const old = client;
+  client = connect(raw);
+  old.end({ timeout: 0 }).catch(() => {});
+}
+async function run(strings, values, retry) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error('Database query timed out'), { code: 'db_timeout' })), QUERY_LIMIT_MS);
+  });
+  try {
+    return await Promise.race([client(strings, ...values), limit]);
+  } catch (error) {
+    if (error.code !== 'db_timeout' && !['CONNECTION_CLOSED', 'CONNECTION_ENDED', 'CONNECTION_DESTROYED', 'ECONNRESET'].includes(error.code)) throw error;
+    reset();
+    if (!retry) throw error;
+    return run(strings, values, false);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+const query = (strings, ...values) => run(strings, values, true);
+query.json = value => client.json(value);
+export const sql = client ? query : null;
 
 let ready = null;
 export const ensureTables = () => (ready ??= (async () => {
