@@ -1139,12 +1139,25 @@ const readLocal = key => { try { return localStorage.getItem(key) || ''; } catch
 const writeLocal = (key, value) => { try { value ? localStorage.setItem(key, value) : localStorage.removeItem(key); } catch {} };
 let account = null;
 async function api(path, method, body, token = readLocal(tokenKey)) {
-  const response = await fetch(path, {
-    method,
-    headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-    cache: 'no-store'
-  });
+  // Give up after 25 s so a stuck request never leaves the screen on "Entrando…".
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  let response;
+  try {
+    response = await fetch(path, {
+      method,
+      headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store',
+      signal: controller.signal
+    });
+  } catch (error) {
+    throw Object.assign(new Error(error.name === 'AbortError'
+      ? 'O servidor demorou para responder. Tente de novo.'
+      : 'Sem conexão com o servidor. Confira a internet e tente de novo.'), { code: 'network', status: 0 });
+  } finally {
+    clearTimeout(timer);
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error(data.message || 'Erro no servidor'), { code: data.error, status: response.status, body: data });
   return data;
