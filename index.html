@@ -192,6 +192,13 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 @keyframes flicker { 50% { transform: scale(1.08) rotate(-3deg); opacity: .85; } }
 .days { list-style: none; padding: 0; margin: 1rem 0 .75rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
 .days li { aspect-ratio: 1; display: grid; place-content: center; justify-items: center; gap: 1px; line-height: 1.1; border-radius: 8px; font-size: .72rem; font-weight: 700; color: var(--muted); background: #0f0808; border: 1px solid var(--line); font-variant-numeric: tabular-nums; animation: cell .4s var(--ease) both; animation-delay: calc(var(--i) * 9ms); }
+.days li { cursor: pointer; }
+.days li.picked { box-shadow: 0 0 0 2px var(--text) inset; }
+.day-detail { margin-top: .75rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: #0f0808; font-size: .88rem; line-height: 1.5; }
+.day-detail strong { display: block; margin-bottom: .35rem; }
+.day-detail ul { margin: 0; padding-left: 1.1rem; }
+.day-detail .ok { color: var(--gold); }
+.day-detail .no { color: #ff9a9f; }
 .days li small { font-size: .56rem; font-weight: 600; opacity: .75; letter-spacing: -.01em; }
 .days li.done { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
 .days li.missed { background: var(--missed); color: #ff9a9f; border-color: var(--missed-line); }
@@ -755,6 +762,8 @@ body.locked { overflow: hidden; }
       </div>
       <ol class="days" id="journey-grid" aria-label="Dias da jornada"></ol>
       <div class="legend"><span><i style="background:var(--gold)"></i>Completo</span><span><i style="background:var(--missed);border:1px solid var(--missed-line)"></i>Perdido</span><span><i style="outline:2px solid var(--gold);outline-offset:-2px"></i>Hoje</span></div>
+      <p class="muted" style="margin:.25rem 0 0;font-size:.8rem">Toque num dia para ver o que foi feito e o que faltou.</p>
+      <div id="journey-detail" class="day-detail" hidden></div>
       <div style="margin-top:1rem">
         <button id="restart" type="button" class="ghost">Recomeçar jornada</button>
         <div id="restart-confirm" class="confirm-row" hidden><p>Recomeçar a partir de hoje? Seu XP e histórico continuam.</p><button id="restart-yes" type="button">Sim, recomeçar</button><button id="restart-no" type="button" class="ghost">Cancelar</button></div>
@@ -1473,6 +1482,43 @@ function dayComplete(date) {
   const trained = planDoneOn(date) || missions.every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date));
   return trained && state.habits.every(name => !habitDue(name, date) || habitDone(name, date));
 }
+// What a journey day had and what was missing, shown when a day is tapped.
+function showDayDetail(date, number, status) {
+  const box = get('journey-detail');
+  box.hidden = false;
+  box.replaceChildren();
+  const title = document.createElement('strong');
+  title.textContent = `Dia ${number} · ${br(date)} · ${status}`;
+  const list = document.createElement('ul');
+  const line = (text, ok) => { const li = document.createElement('li'); li.textContent = text; li.className = ok ? 'ok' : 'no'; list.append(li); };
+  if (date > localDate()) {
+    line('Este dia ainda não chegou.', true);
+    box.append(title, list);
+    return;
+  }
+  const known = new Set(state.gymExercises.map(g => g.name));
+  const day = state.history.filter(e => e.date === date);
+  const did = name => day.some(e => (e.kind === 'gym' && e.gymName === name) || (isCardioName(name) && e.kind === 'cardio'));
+  const plans = state.workouts.map(w => {
+    const names = w.exercises.filter(n => known.has(n) || isCardioName(n));
+    return { w, names, done: names.filter(did) };
+  }).filter(p => p.names.length);
+  const full = plans.find(p => p.done.length === p.names.length);
+  const best = plans.sort((a, b) => b.done.length / b.names.length - a.done.length / a.names.length)[0];
+  const missionsOk = missions.every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date));
+  if (full) line(`Ficha completa: ${full.w.name}`, true);
+  else if (best && best.done.length) line(`Ficha ${best.w.name}: ${best.done.length} de ${best.names.length} exercícios. Faltou: ${best.names.filter(n => !did(n)).join(', ')}`, false);
+  else line('Nenhum exercício de ficha registrado.', false);
+  line(`Missões: ${missions.map(({ kind }) => `${activities[kind]} ${quantity(kind, progressFor(kind, date))} de ${quantity(kind, goalFor(kind, date))}`).join(' · ')}`, missionsOk);
+  const due = state.habits.filter(name => habitDue(name, date));
+  const missing = due.filter(name => !habitDone(name, date));
+  if (due.length) line(missing.length ? `Hábitos: ${due.length - missing.length} de ${due.length}. Faltou: ${missing.join(', ')}` : `Hábitos: todos os ${due.length} feitos`, !missing.length);
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.style.margin = '.5rem 0 0';
+  note.textContent = 'O dia fica completo com a ficha completa ou todas as missões, mais todos os hábitos do dia.';
+  box.append(title, list, note);
+}
 // Gives back Hard Mode penalties for days that now count as complete (for example a
 // day with a finished gym plan, which did not count before).
 function refundPenalties() {
@@ -1782,6 +1828,13 @@ function renderJourney(animateGrid) {
     when.textContent = br(date).slice(0, 5);
     cell.append(num, when);
     cell.title = `Dia ${i + 1} · ${br(date)} · ${status}`;
+    cell.tabIndex = 0;
+    cell.onclick = cell.onkeydown = ev => {
+      if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault?.();
+      for (const c of grid.children) c.classList.toggle('picked', c === cell);
+      showDayDetail(date, i + 1, status);
+    };
     return cell;
   }));
 
