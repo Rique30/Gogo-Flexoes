@@ -753,7 +753,7 @@ body.locked { overflow: hidden; }
   <section class="panel" id="jornada" aria-labelledby="journey-title" hidden>
     <div class="panel-head">
       <div><p class="eyebrow">Jornada de 66 dias</p><h2 id="journey-title">Sua jornada</h2></div>
-      <p>Um dia fica completo quando você termina uma ficha da Academia ou todas as missões, e faz os hábitos daquele dia.</p>
+      <p>Um dia fica completo quando você termina uma ficha da Academia ou faz todas as missões (flexões, abdominais e prancha).</p>
     </div>
     <section class="card">
       <div class="journey-head">
@@ -776,7 +776,7 @@ body.locked { overflow: hidden; }
         <button type="button" class="switch" id="hard-toggle" role="switch" aria-checked="false" aria-labelledby="hard-title"></button>
       </div>
       <ul class="rules">
-        <li>As metas das missões sobem: 30 flexões, 50 abdominais e 4 km de corrida.</li>
+        <li>As metas das missões sobem: 30 flexões, 50 abdominais e 2 minutos de prancha.</li>
         <li>Cada missão concluída vale 40 XP de bônus em vez de 20.</li>
         <li>Cada dia perdido tira 30 XP.</li>
         <li>Perder 2 dias seguidos recomeça a jornada no Dia 1.</li>
@@ -985,7 +985,7 @@ body.locked { overflow: hidden; }
 <script>
 'use strict';
 
-const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', running: 'Corrida', walking: 'Caminhada', cardio: 'Cardio (esteira, bike, elíptico)', calories: 'Calorias gastas (do seu app de atividade)' };
+const activities = { pushups: 'Flexões', squats: 'Agachamentos', situps: 'Abdominais', plank: 'Prancha', running: 'Corrida', walking: 'Caminhada', cardio: 'Cardio (esteira, bike, elíptico)', calories: 'Calorias gastas (do seu app de atividade)' };
 const distanceKinds = ['running', 'walking'];
 const enduranceKinds = ['running', 'walking', 'cardio', 'weekbonus'];
 const isCardioName = name => /^cardio/i.test(name || '');
@@ -996,13 +996,17 @@ function activityXp(kind, amount) {
   if (kind === 'running') return gain(Math.max(1, Math.round(amount * 10)), 'running');
   if (kind === 'walking') return gain(Math.max(1, Math.round(amount * 5)), 'cardio');
   if (kind === 'cardio') return gain(Math.max(1, Math.round(amount * 2)), 'cardio');
+  if (kind === 'plank') return gain(Math.max(1, Math.round(amount / 3)), 'reps');
   return gain(Math.max(1, Math.round(amount)), 'reps');
 }
 const missions = [
   { kind: 'pushups', goal: 10 },
   { kind: 'situps', goal: 50 },
-  { kind: 'running', goal: 1 }
+  { kind: 'plank', goal: 60 }
 ];
+// The plank (in seconds) replaced the run as a mission on this date; earlier days don't need it.
+const plankFrom = '2026-12-02';
+const missionsOn = date => missions.filter(m => m.kind !== 'plank' || date >= plankFrom);
 const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const storageKey = 'rank-ativo-v1';
 const journeyLength = 66;
@@ -1335,7 +1339,7 @@ async function connect() {
 
 /* Rules */
 const isHard = date => state.hardMode && state.hardModeSince && date >= state.hardModeSince;
-const hardGoals = { pushups: 30, situps: 50, running: 4 };
+const hardGoals = { pushups: 30, situps: 50, plank: 120 };
 const goalFor = (kind, date) => isHard(date) ? hardGoals[kind] : missions.find(m => m.kind === kind).goal;
 const classes = {
   aura: { name: 'Usuário de Aura', attr: 'Força', color: '#e39a7c', icon: '<path d="M14.5 3.5l6 6-9 9-3-3-3 3-2-2 3-3-3-3z"/>', lore: 'Canaliza a mana no reforço do próprio corpo. Pensa em corpo, instinto e impacto.', perk: '+15% de XP em flexões, agachamentos, abdominais e exercícios próprios.', boost: { reps: .15 } },
@@ -1452,6 +1456,11 @@ function quantity(kind, amount) {
   if (distanceKinds.includes(kind)) return `${n} km`;
   if (kind === 'cardio') return `${n} min`;
   if (kind === 'calories') return `${n} kcal`;
+  if (kind === 'plank') {
+    const m = Math.floor(amount / 60);
+    const sec = Math.round(amount % 60);
+    return m ? `${m} min${sec ? ` ${sec} s` : ''}` : `${sec} s`;
+  }
   return `${n} ${amount === 1 ? 'repetição' : 'repetições'}`;
 }
 function progressFor(kind, date) {
@@ -1478,9 +1487,9 @@ function planDoneOn(date) {
     return names.length > 0 && names.every(did);
   });
 }
+// A day is complete with a finished gym plan or all of that day's missions. Habits give XP but don't count.
 function dayComplete(date) {
-  const trained = planDoneOn(date) || missions.every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date));
-  return trained && state.habits.every(name => !habitDue(name, date) || habitDone(name, date));
+  return planDoneOn(date) || missionsOn(date).every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date));
 }
 // What a journey day had and what was missing, shown when a day is tapped.
 function showDayDetail(date, number, status) {
@@ -1505,18 +1514,18 @@ function showDayDetail(date, number, status) {
   }).filter(p => p.names.length);
   const full = plans.find(p => p.done.length === p.names.length);
   const best = plans.sort((a, b) => b.done.length / b.names.length - a.done.length / a.names.length)[0];
-  const missionsOk = missions.every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date));
+  const missionsOk = missionsOn(date).every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date));
   if (full) line(`Ficha completa: ${full.w.name}`, true);
-  else if (best && best.done.length) line(`Ficha ${best.w.name}: ${best.done.length} de ${best.names.length} exercícios. Faltou: ${best.names.filter(n => !did(n)).join(', ')}`, false);
-  else line('Nenhum exercício de ficha registrado.', false);
-  line(`Missões: ${missions.map(({ kind }) => `${activities[kind]} ${quantity(kind, progressFor(kind, date))} de ${quantity(kind, goalFor(kind, date))}`).join(' · ')}`, missionsOk);
+  else if (best && best.done.length) line(`Ficha ${best.w.name}: ${best.done.length} de ${best.names.length} exercícios. Faltou: ${best.names.filter(n => !did(n)).join(', ')}`, missionsOk);
+  else line('Nenhum exercício de ficha registrado.', missionsOk);
+  line(`Missões: ${missionsOn(date).map(({ kind }) => `${activities[kind]} ${quantity(kind, progressFor(kind, date))} de ${quantity(kind, goalFor(kind, date))}`).join(' · ')}`, missionsOk);
   const due = state.habits.filter(name => habitDue(name, date));
   const missing = due.filter(name => !habitDone(name, date));
-  if (due.length) line(missing.length ? `Hábitos: ${due.length - missing.length} de ${due.length}. Faltou: ${missing.join(', ')}` : `Hábitos: todos os ${due.length} feitos`, !missing.length);
+  if (due.length) line(`Hábitos (não contam para a jornada): ${due.length - missing.length} de ${due.length}`, true);
   const note = document.createElement('p');
   note.className = 'muted';
   note.style.margin = '.5rem 0 0';
-  note.textContent = 'O dia fica completo com a ficha completa ou todas as missões, mais todos os hábitos do dia.';
+  note.textContent = 'O dia fica completo com a ficha da Academia completa ou com todas as missões.';
   box.append(title, list, note);
 }
 // Gives back Hard Mode penalties for days that now count as complete (for example a
@@ -2208,7 +2217,7 @@ function weekDates() {
   return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 /* Exercise photos: Free Exercise DB (public domain, github.com/yuhonas/free-exercise-db). */
-const exercisePhotos = {"Pulldown com Corda": "Rope_Straight-Arm_Pulldown", "Puxada Alta Articulada": "Leverage_High_Row", "Puxada Neutra Triângulo": "V-Bar_Pulldown", "Remada Curvada Máquina Peg. Pronada": "T-Bar_Row_with_Handle", "Remada Row Articulada Supinada": "Leverage_Iso_Row", "Rosca Direta Barra W": "EZ-Bar_Curl", "Abdominal Supra com Corda na Polia": "Cable_Crunch", "Crucifixo Máquina": "Butterfly", "Supino Reto Sentado Articulado": "Leverage_Chest_Press", "Supino Inclinado Articulado": "Leverage_Incline_Chest_Press", "Crucifixo Inclinado Articulado": "Incline_Dumbbell_Flyes", "Elevação Frontal na Polia com Corda": "Front_Cable_Raise", "Elevação Lateral em Pé Máquina": "Cable_Seated_Lateral_Raise", "Tríceps na Polia com Corda": "Triceps_Pushdown_-_Rope_Attachment", "Agachamento no Smith": "Smith_Machine_Squat", "Leg Press 45°": "Leg_Press", "Extensora na Máquina": "Leg_Extensions", "Stiff com Barra": "Stiff-Legged_Barbell_Deadlift", "Mesa Flexora": "Lying_Leg_Curls", "Elevação Pélvica na Máquina": "Barbell_Hip_Thrust", "Panturrilha em Pé na Máquina": "Standing_Calf_Raises", "Desenvolvimento com Halteres": "Dumbbell_Shoulder_Press", "Elevação Lateral com Halteres": "Side_Lateral_Raise", "Crucifixo Inverso na Máquina": "Reverse_Machine_Flyes", "Rosca Alternada com Halteres": "Dumbbell_Alternate_Bicep_Curl", "Rosca Martelo": "Hammer_Curls", "Tríceps Francês com Halter": "Standing_Dumbbell_Triceps_Extension", "Abdominal Infra na Paralela": "Knee_Hip_Raise_On_Parallel_Bars", "Cardio 20 min (Esteira ou Bike)": "Running_Treadmill", "Supino reto": "Barbell_Bench_Press_-_Medium_Grip", "Crucifixo": "Dumbbell_Flyes", "Puxada frontal": "Wide-Grip_Lat_Pulldown", "Remada curvada": "Bent_Over_Barbell_Row", "Levantamento terra": "Barbell_Deadlift", "Agachamento livre": "Barbell_Full_Squat", "Leg press": "Leg_Press", "Cadeira extensora": "Leg_Extensions", "Desenvolvimento": "Dumbbell_Shoulder_Press", "Elevação lateral": "Side_Lateral_Raise", "Rosca direta": "Barbell_Curl", "Tríceps na polia": "Triceps_Pushdown", "Prancha": "Plank", "__pushups": "Pushups", "__situps": "Crunches", "__running": "Running_Treadmill", "__walking": "Walking_Treadmill", "__cardio": "Bicycling_Stationary"};
+const exercisePhotos = {"Pulldown com Corda": "Rope_Straight-Arm_Pulldown", "Puxada Alta Articulada": "Leverage_High_Row", "Puxada Neutra Triângulo": "V-Bar_Pulldown", "Remada Curvada Máquina Peg. Pronada": "T-Bar_Row_with_Handle", "Remada Row Articulada Supinada": "Leverage_Iso_Row", "Rosca Direta Barra W": "EZ-Bar_Curl", "Abdominal Supra com Corda na Polia": "Cable_Crunch", "Crucifixo Máquina": "Butterfly", "Supino Reto Sentado Articulado": "Leverage_Chest_Press", "Supino Inclinado Articulado": "Leverage_Incline_Chest_Press", "Crucifixo Inclinado Articulado": "Incline_Dumbbell_Flyes", "Elevação Frontal na Polia com Corda": "Front_Cable_Raise", "Elevação Lateral em Pé Máquina": "Cable_Seated_Lateral_Raise", "Tríceps na Polia com Corda": "Triceps_Pushdown_-_Rope_Attachment", "Agachamento no Smith": "Smith_Machine_Squat", "Leg Press 45°": "Leg_Press", "Extensora na Máquina": "Leg_Extensions", "Stiff com Barra": "Stiff-Legged_Barbell_Deadlift", "Mesa Flexora": "Lying_Leg_Curls", "Elevação Pélvica na Máquina": "Barbell_Hip_Thrust", "Panturrilha em Pé na Máquina": "Standing_Calf_Raises", "Desenvolvimento com Halteres": "Dumbbell_Shoulder_Press", "Elevação Lateral com Halteres": "Side_Lateral_Raise", "Crucifixo Inverso na Máquina": "Reverse_Machine_Flyes", "Rosca Alternada com Halteres": "Dumbbell_Alternate_Bicep_Curl", "Rosca Martelo": "Hammer_Curls", "Tríceps Francês com Halter": "Standing_Dumbbell_Triceps_Extension", "Abdominal Infra na Paralela": "Knee_Hip_Raise_On_Parallel_Bars", "Cardio 20 min (Esteira ou Bike)": "Running_Treadmill", "Supino reto": "Barbell_Bench_Press_-_Medium_Grip", "Crucifixo": "Dumbbell_Flyes", "Puxada frontal": "Wide-Grip_Lat_Pulldown", "Remada curvada": "Bent_Over_Barbell_Row", "Levantamento terra": "Barbell_Deadlift", "Agachamento livre": "Barbell_Full_Squat", "Leg press": "Leg_Press", "Cadeira extensora": "Leg_Extensions", "Desenvolvimento": "Dumbbell_Shoulder_Press", "Elevação lateral": "Side_Lateral_Raise", "Rosca direta": "Barbell_Curl", "Tríceps na polia": "Triceps_Pushdown", "Prancha": "Plank", "__pushups": "Pushups", "__situps": "Crunches", "__plank": "Plank", "__running": "Running_Treadmill", "__walking": "Walking_Treadmill", "__cardio": "Bicycling_Stationary"};
 function photoFor(name) {
   if (exercisePhotos[name]) return exercisePhotos[name];
   const key = Object.keys(exercisePhotos).find(k => k.localeCompare(name, 'pt-BR', { sensitivity: 'base' }) === 0);
@@ -3087,7 +3096,8 @@ function updateForm() {
   const running = distanceKinds.includes(kindInput.value);
   const minutes = kindInput.value === 'cardio';
   const kcal = kindInput.value === 'calories';
-  get('amount-label').textContent = running ? 'Distância em km' : minutes ? 'Tempo em minutos' : kcal ? 'Calorias (kcal), como mostra o seu app' : 'Repetições';
+  const seconds = kindInput.value === 'plank';
+  get('amount-label').textContent = running ? 'Distância em km' : minutes ? 'Tempo em minutos' : seconds ? 'Tempo em segundos' : kcal ? 'Calorias (kcal), como mostra o seu app' : 'Repetições';
   amountInput.min = running ? '0.01' : '1';
   amountInput.step = amountInput.min;
   amountInput.max = running ? '1000' : minutes ? '1440' : kcal ? '20000' : '10000';
@@ -3562,7 +3572,7 @@ get('hard-toggle').onclick = () => {
     toast('Modo Difícil desativado', 'As metas voltam ao normal a partir de hoje.');
   } else {
     save({ hardMode: true, hardModeSince: addDays(today, 1), settledThrough: today, hardMisses: 0 });
-    toast('Modo Difícil ativado', 'Começa amanhã: 30 flexões, 50 abdominais e 4 km, com bônus em dobro. Não perca 2 dias seguidos.', 'bad');
+    toast('Modo Difícil ativado', 'Começa amanhã: 30 flexões, 50 abdominais e 2 min de prancha, com bônus em dobro. Não perca 2 dias seguidos.', 'bad');
   }
   render();
 };
@@ -3577,12 +3587,13 @@ get('restart-yes').onclick = () => {
   render(true);
 };
 
-const kinds = new Set(['pushups', 'squats', 'situps', 'running', 'walking', 'cardio', 'calories', 'weekbonus', 'habit', 'gym', 'penalty']);
+const kinds = new Set(['pushups', 'squats', 'situps', 'plank', 'running', 'walking', 'cardio', 'calories', 'weekbonus', 'habit', 'gym', 'penalty']);
 const entryKey = e => [e.kind, e.date, e.amount, e.gymName || '', e.sets || '', e.reps || '', e.weight || '', e.habitName || '', e.exerciseName || ''].join('|');
 function baseXp(e) {
   if (e.kind === 'running') return Math.max(1, Math.round(e.amount * 10));
   if (e.kind === 'walking') return Math.max(1, Math.round(e.amount * 5));
   if (e.kind === 'cardio') return Math.max(1, Math.round(e.amount * 2));
+  if (e.kind === 'plank') return Math.max(1, Math.round(e.amount / 3));
   if (e.kind === 'weekbonus') return weeklyRunBonus;
   if (e.kind === 'calories') return 0;
   if (e.kind === 'gym') return Math.max(5, Math.round(e.sets * e.reps / 3));
