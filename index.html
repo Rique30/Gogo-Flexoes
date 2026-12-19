@@ -2693,8 +2693,9 @@ function weightChart(points, opt = {}) {
     tip.replaceChildren(el('small', '', `${weekdayShortJs[parseDate(p.date).getDay()]}, ${br(p.date)}`), el('strong', '', `${wFmt(p.top)} ${unit}${p.pr ? ' · recorde' : ''}`), el('small', '', tipNote(p)));
     // Inside the chart, on the side away from the point, so it never covers the cards above.
     tip.classList.toggle('low', y(p.top) < (T + H - B) / 2);
-    const left = x(best) / W * 100;
-    tip.style.left = `${Math.min(Math.max(left, 18), 82)}%`;
+    // Keep the whole tooltip inside the chart, however wide its text is.
+    const half = tip.offsetWidth / 2 + 2, cx = x(best) / W * r.width;
+    tip.style.left = `${Math.min(Math.max(cx, half), r.width - half)}px`;
   };
   const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
   svgEl.addEventListener('pointermove', ev => show(ev.clientX));
