@@ -1,1 +1,5 @@
 node_modules/
+.env
+.env.local
+.local-data.json
+.local-test-login.txt

@@ -701,6 +701,15 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .folder-body { display: grid; gap: .8rem; padding: 0 1rem 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 .folder-body .gh-day { background: var(--surface-2); }
 .folder-body > button { justify-self: center; }
+.folder-body > .folder-evo-btn { justify-self: stretch; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .6rem 1rem; border-radius: 12px; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold); font: inherit; font-weight: 800; cursor: pointer; }
+.folder-evo-btn:hover { background: var(--gold); color: #1a1408; }
+.folder-evo-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fe-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.fe-row { display: grid; gap: .45rem; padding: .7rem .8rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.fe-head { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.fe-info { display: grid; gap: .15rem; min-width: 0; }
+.fe-info small { font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fe-head .delta { flex: none; padding-top: .15rem; }
 .load-box { display: grid; gap: .6rem; padding: .85rem; border-radius: 12px; background: var(--bg); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); }
 .load-head { display: grid; gap: .15rem; }
 .load-head strong { font-size: .92rem; }
@@ -1126,6 +1135,10 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 <dialog class="howto ex-hist" id="ex-hist" aria-labelledby="ex-hist-title">
   <div class="howto-head"><div><p class="eyebrow" id="ex-hist-group"></p><h3 id="ex-hist-title">Histórico</h3></div><button type="button" class="icon-btn" id="ex-hist-close" aria-label="Fechar">×</button></div>
   <div id="ex-hist-body" class="stack"></div>
+</dialog>
+<dialog class="howto ex-hist" id="folder-evo" aria-labelledby="folder-evo-title">
+  <div class="howto-head"><div><p class="eyebrow">Evolução da ficha</p><h3 id="folder-evo-title">Ficha</h3></div><button type="button" class="icon-btn" id="folder-evo-close" aria-label="Fechar">×</button></div>
+  <div id="folder-evo-body" class="stack"></div>
 </dialog>
 <dialog class="howto" id="kcal-ask" aria-labelledby="kcal-ask-title">
   <form method="dialog" id="kcal-ask-form" class="stack">
@@ -2545,7 +2558,8 @@ function exerciseSessions(name) {
 }
 
 // Line chart of the top weight per session: one series, recessive grid, hover/tap tooltip.
-function weightChart(points) {
+function weightChart(points, opt = {}) {
+  const { aria = 'Carga máxima por treino', unit = 'kg', axisFmt = v => wFmt(Math.round(v * 2) / 2), tipNote = p => `${p.sets} ${p.sets === 1 ? 'série' : 'séries'}` } = opt;
   const W = 320, H = 160, L = 38, R = 14, T = 16, B = 26;
   const vals = points.map(p => p.top);
   let lo = Math.min(...vals), hi = Math.max(...vals);
@@ -2562,14 +2576,14 @@ function weightChart(points) {
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svgEl.setAttribute('role', 'img');
-  svgEl.setAttribute('aria-label', `Carga máxima por treino: ${points.map(p => `${br(p.date).slice(0, 5)} ${wFmt(p.top)} kg`).join(', ')}`);
+  svgEl.setAttribute('aria-label', `${aria}: ${points.map(p => `${br(p.date).slice(0, 5)} ${wFmt(p.top)} ${unit}`).join(', ')}`);
   svgEl.innerHTML = `
     <defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".28"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
-    ${ticks.map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(y(t) + 3).toFixed(1)}" text-anchor="end">${wFmt(Math.round(t * 2) / 2)}</text>`).join('')}
+    ${ticks.map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(y(t) + 3).toFixed(1)}" text-anchor="end">${axisFmt(t)}</text>`).join('')}
     <path d="${area}" fill="url(#wg)"/>
     <path class="ln" d="${line}"/>
     ${points.map((p, i) => `<circle class="dot${p.pr ? ' pr' : ''}" cx="${x(i).toFixed(1)}" cy="${y(p.top).toFixed(1)}" r="${i === points.length - 1 ? 4.5 : 3.2}"/>`).join('')}
-    <text class="lbl" x="${x(maxI).toFixed(1)}" y="${(y(vals[maxI]) - 9).toFixed(1)}" text-anchor="${maxI === 0 ? 'start' : maxI === points.length - 1 ? 'end' : 'middle'}">${wFmt(vals[maxI])} kg</text>
+    <text class="lbl" x="${x(maxI).toFixed(1)}" y="${(y(vals[maxI]) - 9).toFixed(1)}" text-anchor="${maxI === 0 ? 'start' : maxI === points.length - 1 ? 'end' : 'middle'}">${wFmt(vals[maxI])} ${unit}</text>
     <text class="ax" x="${L}" y="${H - 8}">${br(points[0].date).slice(0, 5)}</text>
     ${points.length > 1 ? `<text class="ax" x="${W - R}" y="${H - 8}" text-anchor="end">${br(points.at(-1).date).slice(0, 5)}</text>` : ''}
     <line class="cross" y1="${T}" y2="${H - B}" x1="0" x2="0" visibility="hidden"/>`;
@@ -2584,7 +2598,7 @@ function weightChart(points) {
     const p = points[best];
     cross.setAttribute('x1', x(best)); cross.setAttribute('x2', x(best)); cross.setAttribute('visibility', 'visible');
     tip.hidden = false;
-    tip.replaceChildren(el('small', '', `${weekdayShortJs[parseDate(p.date).getDay()]}, ${br(p.date)}`), el('strong', '', `${wFmt(p.top)} kg${p.pr ? ' · recorde' : ''}`), el('small', '', `${p.sets} ${p.sets === 1 ? 'série' : 'séries'}`));
+    tip.replaceChildren(el('small', '', `${weekdayShortJs[parseDate(p.date).getDay()]}, ${br(p.date)}`), el('strong', '', `${wFmt(p.top)} ${unit}${p.pr ? ' · recorde' : ''}`), el('small', '', tipNote(p)));
     const left = x(best) / W * 100;
     tip.style.left = `${Math.min(Math.max(left, 18), 82)}%`;
   };
@@ -2757,6 +2771,73 @@ function renderEvolution() {
 }
 for (const b of document.querySelectorAll('[data-evo]')) b.onclick = () => { evoMode = b.dataset.evo; renderEvolution(); };
 
+/* Evolution page of one workout folder: volume per workout and how each exercise's load changed. */
+const shortKg = v => v >= 10000 ? `${wFmt(Math.round(v / 100) / 10)} mil` : fmt(v);
+function openFolderEvo(f, byDate) {
+  get('folder-evo-title').textContent = f.name;
+  const body = get('folder-evo-body');
+  const days = f.days.slice().sort();
+  const points = days.map(date => {
+    const entries = byDate.get(date);
+    return { date, top: Math.round(entries.reduce((t, e) => t + volumeOf(e), 0)), sets: entries.reduce((t, e) => t + e.sets, 0), ex: new Set(entries.map(e => e.gymName)).size };
+  });
+  let best = 0;
+  for (const p of points) { p.pr = best > 0 && p.top > best; best = Math.max(best, p.top); }
+  const withVol = points.filter(p => p.top > 0);
+  const nodes = [];
+  if (!points.length) {
+    body.replaceChildren(el('p', 'empty', 'Nenhum treino desta ficha registrado ainda. Termine a ficha uma vez e a evolução começa a aparecer aqui.'));
+  } else {
+    const first = withVol[0], last = withVol.at(-1);
+    const diff = first && last ? last.top - first.top : 0;
+    const top = withVol.length ? withVol.reduce((a, b) => b.top >= a.top ? b : a) : null;
+    const exNames = f.plan?.exercises?.length
+      ? f.plan.exercises.filter(n => !isCardioName(n))
+      : [...new Set(days.flatMap(d => byDate.get(d).map(e => e.gymName)))];
+    const rows = exNames.map(name => {
+      const w = exerciseSessions(name).filter(s => s.top > 0 && f.days.includes(s.date));
+      return { name, w, diff: w.length >= 2 ? Math.round((w.at(-1).top - w[0].top) * 10) / 10 : null };
+    });
+    const up = rows.filter(r => r.diff > 0).length;
+    const compared = rows.filter(r => r.diff != null).length;
+    nodes.push(statGrid([
+      ['Treinos', String(points.length), `desde ${br(days[0]).slice(0, 5)}`],
+      ['Volume', last ? `${shortKg(last.top)} kg` : '—', last ? `último, ${br(last.date).slice(0, 5)}` : 'sem carga registrada'],
+      ['Evolução', withVol.length >= 2 ? `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${shortKg(Math.abs(diff))} kg` : '—', withVol.length >= 2 && first.top ? `${diff >= 0 ? '+' : ''}${Math.round(diff / first.top * 100)}% no volume` : 'precisa de 2 treinos', diff > 0 ? 'up' : diff < 0 ? 'down' : ''],
+      ['Subiram', compared ? `${up}/${compared}` : '—', compared ? 'exercícios com mais carga' : 'precisa de 2 treinos']
+    ]));
+    nodes.push(el('p', 'eyebrow', 'Volume por treino'));
+    if (withVol.length >= 2) {
+      nodes.push(weightChart(withVol.slice(-20), { aria: 'Volume por treino', axisFmt: shortKg, tipNote: p => `${p.ex} ${p.ex === 1 ? 'exercício' : 'exercícios'} · ${p.sets} séries` }));
+      nodes.push(el('p', 'field-note', 'Volume = repetições × carga de todas as séries do treino. Toque no gráfico para ver cada dia.'));
+    } else nodes.push(el('p', 'field-note', withVol.length ? 'O gráfico aparece a partir do segundo treino com carga.' : 'Registre o peso das séries para ver o gráfico de volume.'));
+    if (rows.length) {
+      nodes.push(el('p', 'eyebrow', 'Carga por exercício'));
+      const list = el('ul', 'fe-list');
+      for (const r of rows) {
+        const li = el('li', 'fe-row');
+        const head = el('div', 'fe-head');
+        const info = el('div', 'fe-info');
+        info.append(histButton(r.name), el('small', '', r.w.length >= 2
+          ? `${br(r.w[0].date).slice(0, 5)}: ${wFmt(r.w[0].top)} kg → ${br(r.w.at(-1).date).slice(0, 5)}: ${wFmt(r.w.at(-1).top)} kg`
+          : r.w.length ? `${wFmt(r.w[0].top)} kg em ${br(r.w[0].date).slice(0, 5)}` : 'Ainda sem carga nesta ficha'));
+        head.append(info);
+        if (r.diff != null) head.append(trendBadge(r.diff));
+        li.append(head);
+        if (r.w.length >= 2) li.append(sparkline(r.w.slice(-12).map(s => s.top)));
+        list.append(li);
+      }
+      nodes.push(list);
+    }
+    body.replaceChildren(...nodes);
+  }
+  const dlg = get('folder-evo');
+  if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+  body.scrollTop = 0;
+}
+get('folder-evo-close').onclick = () => get('folder-evo').close();
+get('folder-evo').addEventListener('click', event => { if (event.target === get('folder-evo')) get('folder-evo').close(); });
+
 /* Next-workout load per exercise: changing it here changes every workout from now on. */
 function lastTop(name) {
   const s = exerciseSessions(name).filter(x => x.top > 0);
@@ -2891,6 +2972,13 @@ function renderGymHistory() {
     sum.append(icon, t, el('span', 'folder-chev', '›'));
     det.append(sum);
     const body = el('div', 'folder-body');
+    const evoBtn = el('button', 'folder-evo-btn');
+    evoBtn.type = 'button';
+    evoBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
+    evoBtn.append(el('span', '', 'Ver evolução da ficha'));
+    evoBtn.setAttribute('aria-label', `Ver gráfico de evolução da ficha ${f.name}`);
+    evoBtn.onclick = () => openFolderEvo(f, byDate);
+    body.append(evoBtn);
     const exNames = f.plan?.exercises?.length
       ? f.plan.exercises.filter(n => !isCardioName(n))
       : [...new Set(f.days.flatMap(d => byDate.get(d).map(e => e.gymName)))];
