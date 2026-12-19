@@ -636,7 +636,8 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .wchart .dot { fill: var(--gold); stroke: var(--surface); stroke-width: 2; }
 .wchart .dot.pr { fill: #ffe2a6; }
 .wchart .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
-.wtip { position: absolute; top: -6px; transform: translate(-50%, -100%); display: grid; gap: 1px; padding: .4rem .6rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line-strong); box-shadow: 0 10px 24px -12px #000; pointer-events: none; white-space: nowrap; text-align: center; }
+.wtip { position: absolute; top: 2%; transform: translateX(-50%); display: grid; gap: 1px; padding: .4rem .6rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line-strong); box-shadow: 0 10px 24px -12px #000; pointer-events: none; white-space: nowrap; text-align: center; }
+.wtip.low { top: auto; bottom: 19%; }
 .wtip small { font-size: .7rem; color: var(--muted); }
 .wtip strong { font-size: .92rem; font-variant-numeric: tabular-nums; }
 
@@ -2564,11 +2565,17 @@ function weightChart(points, opt = {}) {
   const vals = points.map(p => p.top);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (lo === hi) { lo -= 5; hi += 5; }
-  const padV = (hi - lo) * .12;
-  lo = Math.max(0, lo - padV); hi += padV;
+  lo = Math.max(0, lo);
+  // Round axis: the smallest 1/2/2.5/5 × 10ⁿ step that splits the range in at most 3 parts.
+  let step = .5;
+  for (let mag = .1; ; mag *= 10) {
+    const s = [1, 2, 2.5, 5].map(m => m * mag).find(c => c >= .5 && Math.ceil(hi / c - 1e-9) - Math.floor(lo / c + 1e-9) <= 3);
+    if (s) { step = s; break; }
+  }
+  lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
   const x = i => L + (points.length === 1 ? (W - L - R) / 2 : i / (points.length - 1) * (W - L - R));
   const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const ticks = [0, .5, 1].map(f => lo + (hi - lo) * f);
+  const ticks = Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
   const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.top).toFixed(1)}`).join(' ');
   const area = `${line} L${x(points.length - 1).toFixed(1)} ${H - B} L${x(0).toFixed(1)} ${H - B} Z`;
   const maxI = vals.lastIndexOf(Math.max(...vals));
@@ -2599,6 +2606,8 @@ function weightChart(points, opt = {}) {
     cross.setAttribute('x1', x(best)); cross.setAttribute('x2', x(best)); cross.setAttribute('visibility', 'visible');
     tip.hidden = false;
     tip.replaceChildren(el('small', '', `${weekdayShortJs[parseDate(p.date).getDay()]}, ${br(p.date)}`), el('strong', '', `${wFmt(p.top)} ${unit}${p.pr ? ' · recorde' : ''}`), el('small', '', tipNote(p)));
+    // Inside the chart, on the side away from the point, so it never covers the cards above.
+    tip.classList.toggle('low', y(p.top) < (T + H - B) / 2);
     const left = x(best) / W * 100;
     tip.style.left = `${Math.min(Math.max(left, 18), 82)}%`;
   };
@@ -2790,7 +2799,6 @@ function openFolderEvo(f, byDate) {
   } else {
     const first = withVol[0], last = withVol.at(-1);
     const diff = first && last ? last.top - first.top : 0;
-    const top = withVol.length ? withVol.reduce((a, b) => b.top >= a.top ? b : a) : null;
     const exNames = f.plan?.exercises?.length
       ? f.plan.exercises.filter(n => !isCardioName(n))
       : [...new Set(days.flatMap(d => byDate.get(d).map(e => e.gymName)))];
