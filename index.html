@@ -205,6 +205,14 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .days li.missed { background: var(--missed); color: #ff9a9f; border-color: var(--missed-line); }
 .days li.today { outline: 2px solid var(--gold); outline-offset: 1px; color: var(--text); }
 @keyframes cell { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.journey-stats { margin-top: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 420px) { .journey-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.past-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.past-item { display: grid; gap: .45rem; padding: .8rem .9rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+.past-item strong { font-size: .95rem; }
+.past-item small { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.days.mini { margin: .2rem 0 0; grid-template-columns: repeat(auto-fill, minmax(18px, 1fr)); gap: 3px; }
+.days.mini li { border-radius: 4px; animation: none; cursor: pointer; }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .8rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: .4rem; }
 .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -636,7 +644,8 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .wchart .dot { fill: var(--gold); stroke: var(--surface); stroke-width: 2; }
 .wchart .dot.pr { fill: #ffe2a6; }
 .wchart .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
-.wtip { position: absolute; top: -6px; transform: translate(-50%, -100%); display: grid; gap: 1px; padding: .4rem .6rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line-strong); box-shadow: 0 10px 24px -12px #000; pointer-events: none; white-space: nowrap; text-align: center; }
+.wtip { position: absolute; top: 2%; transform: translateX(-50%); display: grid; gap: 1px; padding: .4rem .6rem; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line-strong); box-shadow: 0 10px 24px -12px #000; pointer-events: none; white-space: nowrap; text-align: center; }
+.wtip.low { top: auto; bottom: 19%; }
 .wtip small { font-size: .7rem; color: var(--muted); }
 .wtip strong { font-size: .92rem; font-variant-numeric: tabular-nums; }
 
@@ -684,6 +693,41 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .evo-row.up .evo-bar i { background: #7fd1a0; }
 .evo-row.down .evo-bar i { background: #ff8f8f; }
 .evo-axis { display: flex; justify-content: space-between; font-size: .7rem; font-weight: 700; color: var(--muted); padding-left: .7rem; }
+
+
+/* Workout folders */
+.folder { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.folder[open] { border-color: var(--line-strong); }
+.folder summary { list-style: none; display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; cursor: pointer; min-height: 64px; }
+.folder summary::-webkit-details-marker { display: none; }
+.folder summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.folder-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: var(--gold-soft); color: var(--gold); }
+.folder-title { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.folder-title strong { font-size: 1rem; overflow-wrap: anywhere; }
+.folder-title small { font-size: .78rem; color: var(--muted); }
+.folder-chev { flex: none; font-size: 1.4rem; color: var(--muted); transition: transform .25s var(--ease); }
+.folder[open] .folder-chev { transform: rotate(90deg); color: var(--gold); }
+.folder-body { display: grid; gap: .8rem; padding: 0 1rem 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.folder-body .gh-day { background: var(--surface-2); }
+.folder-body > button { justify-self: center; }
+.folder-body > .folder-evo-btn { justify-self: stretch; display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .6rem 1rem; border-radius: 12px; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--gold); font: inherit; font-weight: 800; cursor: pointer; }
+.folder-evo-btn:hover { background: var(--gold); color: #1a1408; }
+.folder-evo-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fe-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.fe-row { display: grid; gap: .45rem; padding: .7rem .8rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.fe-head { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.fe-info { display: grid; gap: .15rem; min-width: 0; }
+.fe-info small { font-size: .74rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fe-head .delta { flex: none; padding-top: .15rem; }
+.load-box { display: grid; gap: .6rem; padding: .85rem; border-radius: 12px; background: var(--bg); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); }
+.load-head { display: grid; gap: .15rem; }
+.load-head strong { font-size: .92rem; }
+.load-head small { font-size: .76rem; color: var(--muted); }
+.load-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.load-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.load-info { flex: 1 1 160px; min-width: 0; display: grid; gap: .1rem; justify-items: start; }
+.load-info small { font-size: .74rem; color: var(--muted); }
+.load-step { flex: none; width: 168px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -917,6 +961,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
         <div><h3 id="journey-day">Dia 1 de 66</h3><p class="muted" id="journey-summary"></p></div>
         <p class="streak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg><span id="streak">0 dias seguidos</span></p>
       </div>
+      <dl class="mini-stats journey-stats" id="journey-stats" aria-label="Resumo da jornada"></dl>
       <ol class="days" id="journey-grid" aria-label="Dias da jornada"></ol>
       <div class="legend"><span><i style="background:var(--gold)"></i>Completo</span><span><i style="background:var(--missed);border:1px solid var(--missed-line)"></i>Perdido</span><span><i style="outline:2px solid var(--gold);outline-offset:-2px"></i>Hoje</span></div>
       <p class="muted" style="margin:.25rem 0 0;font-size:.8rem">Toque num dia para ver o que foi feito e o que faltou.</p>
@@ -925,6 +970,12 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
         <button id="restart" type="button" class="ghost">Recomeçar jornada</button>
         <div id="restart-confirm" class="confirm-row" hidden><p>Recomeçar a partir de hoje? Seu XP e histórico continuam.</p><button id="restart-yes" type="button">Sim, recomeçar</button><button id="restart-no" type="button" class="ghost">Cancelar</button></div>
       </div>
+    </section>
+
+    <section class="card stack" id="past-card" aria-labelledby="past-title" hidden>
+      <div><p class="eyebrow">Como você foi</p><h3 id="past-title" class="section-title">Jornadas anteriores</h3></div>
+      <ol class="past-list" id="past-journeys"></ol>
+      <div id="past-detail" class="day-detail" hidden></div>
     </section>
 
     <section class="card hard-card" id="hard-card" aria-labelledby="hard-title">
@@ -1101,6 +1152,10 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   <div class="howto-head"><div><p class="eyebrow" id="ex-hist-group"></p><h3 id="ex-hist-title">Histórico</h3></div><button type="button" class="icon-btn" id="ex-hist-close" aria-label="Fechar">×</button></div>
   <div id="ex-hist-body" class="stack"></div>
 </dialog>
+<dialog class="howto ex-hist" id="folder-evo" aria-labelledby="folder-evo-title">
+  <div class="howto-head"><div><p class="eyebrow">Evolução da ficha</p><h3 id="folder-evo-title">Ficha</h3></div><button type="button" class="icon-btn" id="folder-evo-close" aria-label="Fechar">×</button></div>
+  <div id="folder-evo-body" class="stack"></div>
+</dialog>
 <dialog class="howto" id="kcal-ask" aria-labelledby="kcal-ask-title">
   <form method="dialog" id="kcal-ask-form" class="stack">
     <div class="howto-head"><h3 id="kcal-ask-title">Treino completo!</h3><button type="button" class="icon-btn" id="kcal-ask-close" aria-label="Fechar">×</button></div>
@@ -1252,6 +1307,7 @@ const state = {
   habits: [],
   habitMeta: {},
   journeyStart: localDate(),
+  pastJourneys: [],
   hardMode: false,
   hardModeSince: null,
   settledThrough: null,
@@ -1271,6 +1327,7 @@ function load(data) {
   if (data.runPlan && Array.isArray(data.runPlan.days) && data.runPlan.km > 0) state.runPlan = data.runPlan;
   if (Array.isArray(data.gymExercises)) state.gymExercises = data.gymExercises.filter(g => g && typeof g.name === 'string');
   if (typeof data.journeyStart === 'string') state.journeyStart = data.journeyStart;
+  state.pastJourneys = Array.isArray(data.pastJourneys) ? data.pastJourneys.filter(j => j && typeof j.start === 'string' && typeof j.end === 'string') : [];
   state.hardMode = data.hardMode === true;
   state.hardModeSince = typeof data.hardModeSince === 'string' ? data.hardModeSince : null;
   state.settledThrough = typeof data.settledThrough === 'string' ? data.settledThrough : null;
@@ -1367,6 +1424,7 @@ function mergeState(server) {
   merged.customExercises = unionBy(local.customExercises, server.customExercises, x => x);
   merged.earnedTitles = unionBy(local.earnedTitles, server.earnedTitles, x => x);
   merged.appliedSeeds = unionBy(local.appliedSeeds, server.appliedSeeds, x => x);
+  merged.pastJourneys = unionBy(server.pastJourneys, local.pastJourneys, j => j.start).sort((a, b) => a.start < b.start ? 1 : -1);
   return merged;
 }
 function adopt(data) {
@@ -1653,8 +1711,7 @@ function dayComplete(date) {
   return planDoneOn(date) || missionsOn(date).every(({ kind }) => progressFor(kind, date) >= goalFor(kind, date));
 }
 // What a journey day had and what was missing, shown when a day is tapped.
-function showDayDetail(date, number, status) {
-  const box = get('journey-detail');
+function showDayDetail(date, number, status, box = get('journey-detail')) {
   box.hidden = false;
   box.replaceChildren();
   const title = document.createElement('strong');
@@ -1735,6 +1792,7 @@ function settle(quiet = false) {
     state.hardMisses += 1;
     state.history.unshift({ kind: 'penalty', amount: 1, date: day, xp: -penaltyNow() });
     if (state.hardMisses >= 2) {
+      archiveJourney(today);
       state.journeyStart = today;
       state.hardMisses = 0;
       restarted = true;
@@ -1966,6 +2024,63 @@ function streakCount() {
   return streak;
 }
 
+// Before a restart, keeps the journey that ends: its days stay counted from the history.
+function archiveJourney(newStart) {
+  const start = state.journeyStart;
+  if (!start || start >= newStart || state.pastJourneys.some(j => j.start === start)) return;
+  const last = addDays(start, journeyLength - 1);
+  const end = addDays(newStart, -1) < last ? addDays(newStart, -1) : last;
+  state.pastJourneys = [{ start, end }, ...state.pastJourneys];
+}
+// Done, missed and still-to-do days of a stretch of the journey, up to today.
+function journeyCount(dates, today = localDate()) {
+  let done = 0, missed = 0;
+  for (const d of dates) {
+    if (d > today) continue;
+    if (dayComplete(d)) done += 1;
+    else if (d < today) missed += 1;
+  }
+  return { done, missed, rate: done + missed ? Math.round(done / (done + missed) * 100) : null };
+}
+function dayStatus(date, today = localDate()) {
+  if (date > today) return 'futuro';
+  if (dayComplete(date)) return 'completo';
+  return date === today ? 'hoje' : 'perdido';
+}
+function renderPastJourneys() {
+  const list = get('past-journeys');
+  const past = state.pastJourneys.slice().sort((a, b) => a.start < b.start ? 1 : -1);
+  get('past-card').hidden = !past.length;
+  get('past-detail').hidden = true;
+  list.replaceChildren(...past.map(j => {
+    const dates = [];
+    for (let d = j.start; d <= j.end; d = addDays(d, 1)) dates.push(d);
+    const c = journeyCount(dates);
+    const li = el('li', 'past-item');
+    li.append(
+      el('strong', '', `${br(j.start).slice(0, 5)} a ${br(j.end).slice(0, 5)} · ${dates.length} ${dates.length === 1 ? 'dia' : 'dias'}`),
+      el('small', '', `${c.done} ${c.done === 1 ? 'feito' : 'feitos'} · ${c.missed} ${c.missed === 1 ? 'perdido' : 'perdidos'}${c.rate == null ? '' : ` · ${c.rate}% de aproveitamento`}`)
+    );
+    const grid = el('ol', 'days mini');
+    grid.setAttribute('aria-label', `Dias da jornada de ${br(j.start)} a ${br(j.end)}`);
+    dates.forEach((date, i) => {
+      const status = dayStatus(date);
+      const cell = el('li', status === 'completo' ? 'done' : status === 'perdido' ? 'missed' : '');
+      cell.title = `Dia ${i + 1} · ${br(date)} · ${status}`;
+      cell.tabIndex = 0;
+      cell.onclick = cell.onkeydown = ev => {
+        if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+        ev.preventDefault?.();
+        for (const c2 of list.querySelectorAll('.days.mini li')) c2.classList.toggle('picked', c2 === cell);
+        showDayDetail(date, i + 1, status, get('past-detail'));
+      };
+      grid.append(cell);
+    });
+    li.append(grid);
+    return li;
+  }));
+}
+
 function renderJourney(animateGrid) {
   const today = localDate();
   const elapsed = daysBetween(state.journeyStart, today);
@@ -1977,6 +2092,16 @@ function renderJourney(animateGrid) {
   const dayText = finished ? 'Jornada concluída' : `Dia ${elapsed + 1} de ${journeyLength}`;
   get('journey-day').textContent = dayText;
   get('journey-summary').textContent = `${complete} de ${journeyLength} dias completos · começou em ${br(state.journeyStart)}`;
+  const count = journeyCount(dates, today);
+  const left = dates.filter(d => d >= today && !dayComplete(d)).length;
+  get('journey-stats').replaceWith(Object.assign(statGrid([
+    ['Feitos', String(count.done), count.done === 1 ? 'dia completo' : 'dias completos', count.done ? 'up' : ''],
+    ['Perdidos', String(count.missed), count.missed === 1 ? 'dia sem completar' : 'dias sem completar', count.missed ? 'down' : ''],
+    ['Faltam', String(left), left === 1 ? 'dia até o fim' : 'dias até o fim'],
+    ['Aproveitamento', count.rate == null ? '—' : `${count.rate}%`, 'dos dias que já passaram']
+  ]), { id: 'journey-stats', className: 'mini-stats journey-stats' }));
+  get('journey-stats').setAttribute('aria-label', 'Resumo da jornada');
+  renderPastJourneys();
   get('streak').textContent = streakText;
   get('home-streak').textContent = streakText;
   get('home-journey').textContent = finished ? 'Jornada de 66 dias concluída' : `${dayText} da jornada`;
@@ -2519,16 +2644,23 @@ function exerciseSessions(name) {
 }
 
 // Line chart of the top weight per session: one series, recessive grid, hover/tap tooltip.
-function weightChart(points) {
+function weightChart(points, opt = {}) {
+  const { aria = 'Carga máxima por treino', unit = 'kg', axisFmt = v => wFmt(Math.round(v * 2) / 2), tipNote = p => `${p.sets} ${p.sets === 1 ? 'série' : 'séries'}` } = opt;
   const W = 320, H = 160, L = 38, R = 14, T = 16, B = 26;
   const vals = points.map(p => p.top);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (lo === hi) { lo -= 5; hi += 5; }
-  const padV = (hi - lo) * .12;
-  lo = Math.max(0, lo - padV); hi += padV;
+  lo = Math.max(0, lo);
+  // Round axis: the smallest 1/2/2.5/5 × 10ⁿ step that splits the range in at most 3 parts.
+  let step = .5;
+  for (let mag = .1; ; mag *= 10) {
+    const s = [1, 2, 2.5, 5].map(m => m * mag).find(c => c >= .5 && Math.ceil(hi / c - 1e-9) - Math.floor(lo / c + 1e-9) <= 3);
+    if (s) { step = s; break; }
+  }
+  lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
   const x = i => L + (points.length === 1 ? (W - L - R) / 2 : i / (points.length - 1) * (W - L - R));
   const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const ticks = [0, .5, 1].map(f => lo + (hi - lo) * f);
+  const ticks = Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
   const line = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.top).toFixed(1)}`).join(' ');
   const area = `${line} L${x(points.length - 1).toFixed(1)} ${H - B} L${x(0).toFixed(1)} ${H - B} Z`;
   const maxI = vals.lastIndexOf(Math.max(...vals));
@@ -2536,14 +2668,14 @@ function weightChart(points) {
   const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svgEl.setAttribute('role', 'img');
-  svgEl.setAttribute('aria-label', `Carga máxima por treino: ${points.map(p => `${br(p.date).slice(0, 5)} ${wFmt(p.top)} kg`).join(', ')}`);
+  svgEl.setAttribute('aria-label', `${aria}: ${points.map(p => `${br(p.date).slice(0, 5)} ${wFmt(p.top)} ${unit}`).join(', ')}`);
   svgEl.innerHTML = `
     <defs><linearGradient id="wg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--gold)" stop-opacity=".28"/><stop offset="1" stop-color="var(--gold)" stop-opacity="0"/></linearGradient></defs>
-    ${ticks.map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(y(t) + 3).toFixed(1)}" text-anchor="end">${wFmt(Math.round(t * 2) / 2)}</text>`).join('')}
+    ${ticks.map(t => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(y(t) + 3).toFixed(1)}" text-anchor="end">${axisFmt(t)}</text>`).join('')}
     <path d="${area}" fill="url(#wg)"/>
     <path class="ln" d="${line}"/>
     ${points.map((p, i) => `<circle class="dot${p.pr ? ' pr' : ''}" cx="${x(i).toFixed(1)}" cy="${y(p.top).toFixed(1)}" r="${i === points.length - 1 ? 4.5 : 3.2}"/>`).join('')}
-    <text class="lbl" x="${x(maxI).toFixed(1)}" y="${(y(vals[maxI]) - 9).toFixed(1)}" text-anchor="${maxI === 0 ? 'start' : maxI === points.length - 1 ? 'end' : 'middle'}">${wFmt(vals[maxI])} kg</text>
+    <text class="lbl" x="${x(maxI).toFixed(1)}" y="${(y(vals[maxI]) - 9).toFixed(1)}" text-anchor="${maxI === 0 ? 'start' : maxI === points.length - 1 ? 'end' : 'middle'}">${wFmt(vals[maxI])} ${unit}</text>
     <text class="ax" x="${L}" y="${H - 8}">${br(points[0].date).slice(0, 5)}</text>
     ${points.length > 1 ? `<text class="ax" x="${W - R}" y="${H - 8}" text-anchor="end">${br(points.at(-1).date).slice(0, 5)}</text>` : ''}
     <line class="cross" y1="${T}" y2="${H - B}" x1="0" x2="0" visibility="hidden"/>`;
@@ -2558,9 +2690,12 @@ function weightChart(points) {
     const p = points[best];
     cross.setAttribute('x1', x(best)); cross.setAttribute('x2', x(best)); cross.setAttribute('visibility', 'visible');
     tip.hidden = false;
-    tip.replaceChildren(el('small', '', `${weekdayShortJs[parseDate(p.date).getDay()]}, ${br(p.date)}`), el('strong', '', `${wFmt(p.top)} kg${p.pr ? ' · recorde' : ''}`), el('small', '', `${p.sets} ${p.sets === 1 ? 'série' : 'séries'}`));
-    const left = x(best) / W * 100;
-    tip.style.left = `${Math.min(Math.max(left, 18), 82)}%`;
+    tip.replaceChildren(el('small', '', `${weekdayShortJs[parseDate(p.date).getDay()]}, ${br(p.date)}`), el('strong', '', `${wFmt(p.top)} ${unit}${p.pr ? ' · recorde' : ''}`), el('small', '', tipNote(p)));
+    // Inside the chart, on the side away from the point, so it never covers the cards above.
+    tip.classList.toggle('low', y(p.top) < (T + H - B) / 2);
+    // Keep the whole tooltip inside the chart, however wide its text is.
+    const half = tip.offsetWidth / 2 + 2, cx = x(best) / W * r.width;
+    tip.style.left = `${Math.min(Math.max(cx, half), r.width - half)}px`;
   };
   const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
   svgEl.addEventListener('pointermove', ev => show(ev.clientX));
@@ -2731,6 +2866,170 @@ function renderEvolution() {
 }
 for (const b of document.querySelectorAll('[data-evo]')) b.onclick = () => { evoMode = b.dataset.evo; renderEvolution(); };
 
+/* Evolution page of one workout folder: volume per workout and how each exercise's load changed. */
+const shortKg = v => v >= 10000 ? `${wFmt(Math.round(v / 100) / 10)} mil` : fmt(v);
+function openFolderEvo(f, byDate) {
+  get('folder-evo-title').textContent = f.name;
+  const body = get('folder-evo-body');
+  const days = f.days.slice().sort();
+  const points = days.map(date => {
+    const entries = byDate.get(date);
+    return { date, top: Math.round(entries.reduce((t, e) => t + volumeOf(e), 0)), sets: entries.reduce((t, e) => t + e.sets, 0), ex: new Set(entries.map(e => e.gymName)).size };
+  });
+  let best = 0;
+  for (const p of points) { p.pr = best > 0 && p.top > best; best = Math.max(best, p.top); }
+  const withVol = points.filter(p => p.top > 0);
+  const nodes = [];
+  if (!points.length) {
+    body.replaceChildren(el('p', 'empty', 'Nenhum treino desta ficha registrado ainda. Termine a ficha uma vez e a evolução começa a aparecer aqui.'));
+  } else {
+    const first = withVol[0], last = withVol.at(-1);
+    const diff = first && last ? last.top - first.top : 0;
+    const exNames = f.plan?.exercises?.length
+      ? f.plan.exercises.filter(n => !isCardioName(n))
+      : [...new Set(days.flatMap(d => byDate.get(d).map(e => e.gymName)))];
+    const rows = exNames.map(name => {
+      const w = exerciseSessions(name).filter(s => s.top > 0 && f.days.includes(s.date));
+      return { name, w, diff: w.length >= 2 ? Math.round((w.at(-1).top - w[0].top) * 10) / 10 : null };
+    });
+    const up = rows.filter(r => r.diff > 0).length;
+    const compared = rows.filter(r => r.diff != null).length;
+    nodes.push(statGrid([
+      ['Treinos', String(points.length), `desde ${br(days[0]).slice(0, 5)}`],
+      ['Volume', last ? `${shortKg(last.top)} kg` : '—', last ? `último, ${br(last.date).slice(0, 5)}` : 'sem carga registrada'],
+      ['Evolução', withVol.length >= 2 ? `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${shortKg(Math.abs(diff))} kg` : '—', withVol.length >= 2 && first.top ? `${diff >= 0 ? '+' : ''}${Math.round(diff / first.top * 100)}% no volume` : 'precisa de 2 treinos', diff > 0 ? 'up' : diff < 0 ? 'down' : ''],
+      ['Subiram', compared ? `${up}/${compared}` : '—', compared ? 'exercícios com mais carga' : 'precisa de 2 treinos']
+    ]));
+    nodes.push(el('p', 'eyebrow', 'Volume por treino'));
+    if (withVol.length >= 2) {
+      nodes.push(weightChart(withVol.slice(-20), { aria: 'Volume por treino', axisFmt: shortKg, tipNote: p => `${p.ex} ${p.ex === 1 ? 'exercício' : 'exercícios'} · ${p.sets} séries` }));
+      nodes.push(el('p', 'field-note', 'Volume = repetições × carga de todas as séries do treino. Toque no gráfico para ver cada dia.'));
+    } else nodes.push(el('p', 'field-note', withVol.length ? 'O gráfico aparece a partir do segundo treino com carga.' : 'Registre o peso das séries para ver o gráfico de volume.'));
+    if (rows.length) {
+      nodes.push(el('p', 'eyebrow', 'Carga por exercício'));
+      const list = el('ul', 'fe-list');
+      for (const r of rows) {
+        const li = el('li', 'fe-row');
+        const head = el('div', 'fe-head');
+        const info = el('div', 'fe-info');
+        info.append(histButton(r.name), el('small', '', r.w.length >= 2
+          ? `${br(r.w[0].date).slice(0, 5)}: ${wFmt(r.w[0].top)} kg → ${br(r.w.at(-1).date).slice(0, 5)}: ${wFmt(r.w.at(-1).top)} kg`
+          : r.w.length ? `${wFmt(r.w[0].top)} kg em ${br(r.w[0].date).slice(0, 5)}` : 'Ainda sem carga nesta ficha'));
+        head.append(info);
+        if (r.diff != null) head.append(trendBadge(r.diff));
+        li.append(head);
+        if (r.w.length >= 2) li.append(sparkline(r.w.slice(-12).map(s => s.top)));
+        list.append(li);
+      }
+      nodes.push(list);
+    }
+    body.replaceChildren(...nodes);
+  }
+  const dlg = get('folder-evo');
+  if (dlg.showModal) { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+  body.scrollTop = 0;
+}
+get('folder-evo-close').onclick = () => get('folder-evo').close();
+get('folder-evo').addEventListener('click', event => { if (event.target === get('folder-evo')) get('folder-evo').close(); });
+
+/* Next-workout load per exercise: changing it here changes every workout from now on. */
+function lastTop(name) {
+  const s = exerciseSessions(name).filter(x => x.top > 0);
+  return s.length ? s.at(-1).top : 0;
+}
+function nextWeight(name) {
+  const g = state.gymExercises.find(x => x.name === name);
+  return g?.nextWeight > 0 ? g.nextWeight : lastTop(name);
+}
+function setNextWeight(name, value, quiet = false) {
+  const w = Math.max(0, Math.round(value * 10) / 10);
+  const old = nextWeight(name);
+  const known = state.gymExercises.some(x => x.name === name);
+  const gymExercises = known
+    ? state.gymExercises.map(x => x.name === name ? { ...x, nextWeight: w } : x)
+    : [...state.gymExercises, { name, group: 'outros', target: 1, nextWeight: w }];
+  save({ gymExercises });
+  // A workout already open follows too: sets not done yet that still had the old load move to the new one.
+  const x = session?.exercises.find(ex => ex.name === name && !ex.cardio);
+  if (x) {
+    for (const st of x.sets) if (!st.done && ((st.weight || 0) === old || !st.weight)) st.weight = w;
+    saveSession();
+    if (!get('session').hidden) renderSession();
+  }
+  if (!quiet) toast('Carga atualizada', `${name}: ${w ? `${wFmt(w)} kg` : 'sem carga'} nos próximos treinos.`);
+}
+
+function gymDayCard(date, entries, plan, sessionsFor) {
+  if (plan?.exercises?.length) entries.sort((a, b) => { const ia = plan.exercises.indexOf(a.gymName), ib = plan.exercises.indexOf(b.gymName); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  const card = el('article', 'gh-day');
+  const head = el('header', 'gh-head');
+  const dateBox = el('div', 'gh-date');
+  const d = parseDate(date);
+  dateBox.append(el('b', '', String(d.getDate())), el('small', '', ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][d.getMonth()]));
+  const titles = el('div', 'gh-titles');
+  const names = [...new Set(entries.map(e => e.gymName))];
+  const sets = entries.reduce((t, e) => t + e.sets, 0);
+  const volume = entries.reduce((t, e) => t + volumeOf(e), 0);
+  const kcal = caloriesOn(date);
+  titles.append(el('small', '', `${dayLabel(date)}, ${br(date)}`), el('p', 'gh-sum', [`${names.length} ${names.length === 1 ? 'exercício' : 'exercícios'}`, `${sets} séries`, volume ? `${fmt(volume)} kg de volume` : '', kcal ? `${fmt(kcal)} kcal` : ''].filter(Boolean).join(' · ')));
+  head.append(dateBox, titles);
+  const list = el('ul', 'gh-list');
+  for (const name of names) {
+    const s = sessionsFor(name).get(date);
+    const li = el('li', 'gh-row');
+    const top = el('div', 'gh-row-head');
+    const thumb = photoThumb(name);
+    if (thumb) { thumb.classList.add('small-thumb'); top.append(thumb); }
+    top.append(histButton(name));
+    const meta = el('span', 'xh-meta');
+    if (s?.pr) meta.append(el('span', 'badge-pr', 'Recorde'));
+    if (s?.delta) meta.append(el('span', `delta ${s.delta > 0 ? 'up' : 'down'}`, `${s.delta > 0 ? '▲' : '▼'} ${wFmt(Math.abs(s.delta))} kg`));
+    top.append(meta);
+    li.append(top);
+    for (const e of entries.filter(x => x.gymName === name)) li.append(setChips(e));
+    list.append(li);
+  }
+  for (const c of state.history.filter(e => e.date === date && e.kind === 'cardio')) {
+    const li = el('li', 'gh-row');
+    const top = el('div', 'gh-row-head');
+    top.append(el('span', 'gh-cardio', `Cardio · ${c.amount} min`));
+    li.append(top);
+    list.append(li);
+  }
+  card.append(head, list);
+  return card;
+}
+
+function loadEditor(names) {
+  const box = el('div', 'load-box');
+  const head = el('div', 'load-head');
+  head.append(el('strong', '', 'Carga dos próximos treinos'), el('small', '', 'Mude o peso aqui e todos os treinos daqui para frente já começam com ele.'));
+  const list = el('ul', 'load-list');
+  for (const name of names) {
+    const li = el('li', 'load-row');
+    const info = el('div', 'load-info');
+    const last = lastTop(name);
+    const next = nextWeight(name);
+    info.append(histButton(name), el('small', '', last ? `Último treino: ${wFmt(last)} kg` : 'Ainda sem carga registrada'));
+    if (last && next !== last) info.append(trendBadge(Math.round((next - last) * 10) / 10, ' no próximo'));
+    const step = el('div', 'set-weight load-step');
+    const input = document.createElement('input');
+    input.type = 'number'; input.inputMode = 'decimal'; input.min = '0'; input.step = '0.5';
+    input.value = next || ''; input.placeholder = '0';
+    input.setAttribute('aria-label', `Carga em kg dos próximos treinos de ${name}`);
+    const apply = v => { setNextWeight(name, v); renderGymHistory(); };
+    input.onchange = () => apply(input.valueAsNumber || 0);
+    const btn = (t, delta, aria) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-label', `${aria} 2,5 kg em ${name}`); b.onclick = () => apply((nextWeight(name) || 0) + delta); return b; };
+    step.append(btn('−', -2.5, 'Menos'), input, btn('+', 2.5, 'Mais'), el('span', 'unit', 'kg'));
+    li.append(info, step);
+    list.append(li);
+  }
+  box.append(head, list);
+  return box;
+}
+
+const openFolders = new Set();
+const folderLimit = {};
 function renderGymHistory() {
   renderEvolution();
   renderProgress();
@@ -2742,63 +3041,58 @@ function renderGymHistory() {
   }
   const dates = [...byDate.keys()].sort((a, b) => a < b ? 1 : -1);
   get('gym-hist-count').textContent = `${dates.length} ${dates.length === 1 ? 'treino' : 'treinos'}`;
-  const box = get('gym-history');
-  if (!dates.length) { box.replaceChildren(el('p', 'empty', 'Nenhum treino registrado ainda. Inicie uma ficha em Hoje e finalize para guardar séries, repetições e cargas.')); return; }
   const cache = new Map();
   const sessionsFor = n => { if (!cache.has(n)) cache.set(n, new Map(exerciseSessions(n).map(s => [s.date, s]))); return cache.get(n); };
-  const cards = dates.slice(0, gymHistLimit).map(date => {
-    const entries = byDate.get(date);
-    const plan = planFor(entries);
-    if (plan?.exercises?.length) entries.sort((a, b) => { const ia = plan.exercises.indexOf(a.gymName), ib = plan.exercises.indexOf(b.gymName); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
-    const card = el('article', 'gh-day');
-    const head = el('header', 'gh-head');
-    const dateBox = el('div', 'gh-date');
-    const d = parseDate(date);
-    dateBox.append(el('b', '', String(d.getDate())), el('small', '', ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][d.getMonth()]));
-    const titles = el('div', 'gh-titles');
-    titles.append(el('small', '', dayLabel(date)), el('strong', '', plan ? plan.name : 'Treino livre'));
-    const names = [...new Set(entries.map(e => e.gymName))];
-    const sets = entries.reduce((t, e) => t + e.sets, 0);
-    const volume = entries.reduce((t, e) => t + volumeOf(e), 0);
-    const kcal = caloriesOn(date);
-    const summary = el('p', 'gh-sum', [`${names.length} ${names.length === 1 ? 'exercício' : 'exercícios'}`, `${sets} séries`, volume ? `${fmt(volume)} kg de volume` : '', kcal ? `${fmt(kcal)} kcal` : ''].filter(Boolean).join(' · '));
-    titles.append(summary);
-    head.append(dateBox, titles);
-    const list = el('ul', 'gh-list');
-    for (const name of names) {
-      const s = sessionsFor(name).get(date);
-      const li = el('li', 'gh-row');
-      const top = el('div', 'gh-row-head');
-      const thumb = photoThumb(name);
-      if (thumb) { thumb.classList.add('small-thumb'); top.append(thumb); }
-      top.append(histButton(name));
-      const meta = el('span', 'xh-meta');
-      if (s?.pr) meta.append(el('span', 'badge-pr', 'Recorde'));
-      if (s?.delta) meta.append(el('span', `delta ${s.delta > 0 ? 'up' : 'down'}`, `${s.delta > 0 ? '▲' : '▼'} ${wFmt(Math.abs(s.delta))} kg`));
-      top.append(meta);
-      li.append(top);
-      for (const e of entries.filter(x => x.gymName === name)) li.append(setChips(e));
-      list.append(li);
-    }
-    const cardio = state.history.filter(e => e.date === date && e.kind === 'cardio');
-    for (const c of cardio) {
-      const li = el('li', 'gh-row');
-      const top = el('div', 'gh-row-head');
-      top.append(el('span', 'gh-cardio', `Cardio · ${c.amount} min`));
-      li.append(top);
-      list.append(li);
-    }
-    card.append(head, list);
-    return card;
-  });
-  if (dates.length > gymHistLimit) {
-    const more = el('button', 'ghost', `Ver mais treinos (${dates.length - gymHistLimit})`);
-    more.type = 'button';
-    more.style.justifySelf = 'center';
-    more.onclick = () => { gymHistLimit += 8; renderGymHistory(); };
-    cards.push(more);
+  // One folder per workout plan, in the plans' order; old plan names and free workouts after.
+  const folders = new Map(state.workouts.map(w => [w.name, { name: w.name, plan: w, days: [] }]));
+  for (const date of dates) {
+    const plan = planFor(byDate.get(date));
+    const key = plan ? plan.name : 'Treino livre';
+    if (!folders.has(key)) folders.set(key, { name: key, plan, days: [] });
+    folders.get(key).days.push(date);
   }
-  box.replaceChildren(...cards);
+  const box = get('gym-history');
+  const nodes = [...folders.values()].filter(f => f.days.length || f.plan?.exercises?.some(n => !isCardioName(n))).map(f => {
+    const det = document.createElement('details');
+    det.className = 'folder';
+    det.open = openFolders.has(f.name);
+    det.ontoggle = () => { det.open ? openFolders.add(f.name) : openFolders.delete(f.name); };
+    const sum = document.createElement('summary');
+    const icon = el('span', 'folder-icon');
+    icon.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+    const t = el('span', 'folder-title');
+    const days = f.plan?.days?.length ? listPt(f.plan.days.slice().sort((a, b) => a - b).map(d => dayShort[d])) : '';
+    t.append(el('strong', '', f.name), el('small', '', [`${f.days.length} ${f.days.length === 1 ? 'treino' : 'treinos'}`, f.days[0] ? `último ${br(f.days[0]).slice(0, 5)}` : 'nenhum ainda', days].filter(Boolean).join(' · ')));
+    sum.append(icon, t, el('span', 'folder-chev', '›'));
+    det.append(sum);
+    const body = el('div', 'folder-body');
+    const evoBtn = el('button', 'folder-evo-btn');
+    evoBtn.type = 'button';
+    evoBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>';
+    evoBtn.append(el('span', '', 'Ver evolução da ficha'));
+    evoBtn.setAttribute('aria-label', `Ver gráfico de evolução da ficha ${f.name}`);
+    evoBtn.onclick = () => openFolderEvo(f, byDate);
+    body.append(evoBtn);
+    const exNames = f.plan?.exercises?.length
+      ? f.plan.exercises.filter(n => !isCardioName(n))
+      : [...new Set(f.days.flatMap(d => byDate.get(d).map(e => e.gymName)))];
+    if (exNames.length) body.append(loadEditor(exNames));
+    if (f.days.length) {
+      body.append(el('p', 'eyebrow', 'Treinos feitos'));
+      const limit = folderLimit[f.name] || 4;
+      for (const date of f.days.slice(0, limit)) body.append(gymDayCard(date, byDate.get(date), f.plan, sessionsFor));
+      if (f.days.length > limit) {
+        const more = el('button', 'ghost small', `Ver mais (${f.days.length - limit})`);
+        more.type = 'button';
+        more.onclick = () => { folderLimit[f.name] = limit + 6; renderGymHistory(); };
+        body.append(more);
+      }
+    } else body.append(el('p', 'field-note', 'Nenhum treino desta ficha registrado ainda.'));
+    det.append(body);
+    return det;
+  });
+  if (!nodes.length) { box.replaceChildren(el('p', 'empty', 'Nenhum treino registrado ainda. Inicie uma ficha em Hoje e finalize para guardar séries, repetições e cargas.')); return; }
+  box.replaceChildren(...nodes);
 }
 
 function renderGym() {
@@ -3221,6 +3515,8 @@ function renderPlans() {
         const text = document.createElement('span');
         text.className = 'step-text';
         text.append(name, info);
+        const nw = isCardioName(n) ? 0 : nextWeight(n);
+        if (last && nw && nw !== Math.max(last.weight || 0, ...setsOf(last).map(st => st.weight || 0))) info.append(` · próximo ${wFmt(nw)} kg`);
         if (last?.weight) {
           const prev = prevTopBefore(n, last.date);
           if (prev) info.append(' ', trendBadge(Math.round((Math.max(last.weight, ...setsOf(last).map(st => st.weight || 0)) - prev.top) * 10) / 10));
@@ -3776,6 +4072,7 @@ function logGym(gymName, sets, reps, weight, quiet = false, detail = null, plan 
   if (detail && detail.length > 1) entry.setsDetail = detail;
   if (plan) entry.plan = plan;
   save({ history: [entry, ...state.history] });
+  if (entry.weight) setNextWeight(gymName, entry.weight, true);
   const released = releasePlanXp(date);
   const g = state.gymExercises.find(x => x.name === gymName);
   const week = weekDates();
@@ -3828,7 +4125,8 @@ function startWorkout(planName) {
       if (isCardioName(name)) return { name, cardio: true, sets: [{ minutes: Number((name.match(/\d+/) || [20])[0]), done: false }] };
       const last = state.history.find(e => e.kind === 'gym' && e.gymName === name);
       const count = 4;
-      return { name, sets: Array.from({ length: count }, () => ({ reps: last?.reps || 10, weight: last?.weight || 0, done: false })) };
+      const w = nextWeight(name);
+      return { name, sets: Array.from({ length: count }, () => ({ reps: last?.reps || 10, weight: w || 0, done: false })) };
     })
   };
   saveSession();
@@ -4107,6 +4405,7 @@ get('hard-toggle').onclick = () => {
 get('restart').onclick = () => { get('restart-confirm').hidden = false; get('restart').hidden = true; };
 get('restart-no').onclick = () => { get('restart-confirm').hidden = true; get('restart').hidden = false; };
 get('restart-yes').onclick = () => {
+  archiveJourney(localDate());
   save({ journeyStart: localDate(), hardMisses: 0 });
   get('restart-confirm').hidden = true;
   get('restart').hidden = false;
