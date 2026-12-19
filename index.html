@@ -685,6 +685,32 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .evo-row.down .evo-bar i { background: #ff8f8f; }
 .evo-axis { display: flex; justify-content: space-between; font-size: .7rem; font-weight: 700; color: var(--muted); padding-left: .7rem; }
 
+
+/* Workout folders */
+.folder { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.folder[open] { border-color: var(--line-strong); }
+.folder summary { list-style: none; display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; cursor: pointer; min-height: 64px; }
+.folder summary::-webkit-details-marker { display: none; }
+.folder summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.folder-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: var(--gold-soft); color: var(--gold); }
+.folder-title { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.folder-title strong { font-size: 1rem; overflow-wrap: anywhere; }
+.folder-title small { font-size: .78rem; color: var(--muted); }
+.folder-chev { flex: none; font-size: 1.4rem; color: var(--muted); transition: transform .25s var(--ease); }
+.folder[open] .folder-chev { transform: rotate(90deg); color: var(--gold); }
+.folder-body { display: grid; gap: .8rem; padding: 0 1rem 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.folder-body .gh-day { background: var(--surface-2); }
+.folder-body > button { justify-self: center; }
+.load-box { display: grid; gap: .6rem; padding: .85rem; border-radius: 12px; background: var(--bg); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); }
+.load-head { display: grid; gap: .15rem; }
+.load-head strong { font-size: .92rem; }
+.load-head small { font-size: .76rem; color: var(--muted); }
+.load-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.load-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+.load-info { flex: 1 1 160px; min-width: 0; display: grid; gap: .1rem; justify-items: start; }
+.load-info small { font-size: .74rem; color: var(--muted); }
+.load-step { flex: none; width: 168px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
@@ -2731,6 +2757,104 @@ function renderEvolution() {
 }
 for (const b of document.querySelectorAll('[data-evo]')) b.onclick = () => { evoMode = b.dataset.evo; renderEvolution(); };
 
+/* Next-workout load per exercise: changing it here changes every workout from now on. */
+function lastTop(name) {
+  const s = exerciseSessions(name).filter(x => x.top > 0);
+  return s.length ? s.at(-1).top : 0;
+}
+function nextWeight(name) {
+  const g = state.gymExercises.find(x => x.name === name);
+  return g?.nextWeight > 0 ? g.nextWeight : lastTop(name);
+}
+function setNextWeight(name, value, quiet = false) {
+  const w = Math.max(0, Math.round(value * 10) / 10);
+  const old = nextWeight(name);
+  const known = state.gymExercises.some(x => x.name === name);
+  const gymExercises = known
+    ? state.gymExercises.map(x => x.name === name ? { ...x, nextWeight: w } : x)
+    : [...state.gymExercises, { name, group: 'outros', target: 1, nextWeight: w }];
+  save({ gymExercises });
+  // A workout already open follows too: sets not done yet that still had the old load move to the new one.
+  const x = session?.exercises.find(ex => ex.name === name && !ex.cardio);
+  if (x) {
+    for (const st of x.sets) if (!st.done && ((st.weight || 0) === old || !st.weight)) st.weight = w;
+    saveSession();
+    if (!get('session').hidden) renderSession();
+  }
+  if (!quiet) toast('Carga atualizada', `${name}: ${w ? `${wFmt(w)} kg` : 'sem carga'} nos próximos treinos.`);
+}
+
+function gymDayCard(date, entries, plan, sessionsFor) {
+  if (plan?.exercises?.length) entries.sort((a, b) => { const ia = plan.exercises.indexOf(a.gymName), ib = plan.exercises.indexOf(b.gymName); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+  const card = el('article', 'gh-day');
+  const head = el('header', 'gh-head');
+  const dateBox = el('div', 'gh-date');
+  const d = parseDate(date);
+  dateBox.append(el('b', '', String(d.getDate())), el('small', '', ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][d.getMonth()]));
+  const titles = el('div', 'gh-titles');
+  const names = [...new Set(entries.map(e => e.gymName))];
+  const sets = entries.reduce((t, e) => t + e.sets, 0);
+  const volume = entries.reduce((t, e) => t + volumeOf(e), 0);
+  const kcal = caloriesOn(date);
+  titles.append(el('small', '', `${dayLabel(date)}, ${br(date)}`), el('p', 'gh-sum', [`${names.length} ${names.length === 1 ? 'exercício' : 'exercícios'}`, `${sets} séries`, volume ? `${fmt(volume)} kg de volume` : '', kcal ? `${fmt(kcal)} kcal` : ''].filter(Boolean).join(' · ')));
+  head.append(dateBox, titles);
+  const list = el('ul', 'gh-list');
+  for (const name of names) {
+    const s = sessionsFor(name).get(date);
+    const li = el('li', 'gh-row');
+    const top = el('div', 'gh-row-head');
+    const thumb = photoThumb(name);
+    if (thumb) { thumb.classList.add('small-thumb'); top.append(thumb); }
+    top.append(histButton(name));
+    const meta = el('span', 'xh-meta');
+    if (s?.pr) meta.append(el('span', 'badge-pr', 'Recorde'));
+    if (s?.delta) meta.append(el('span', `delta ${s.delta > 0 ? 'up' : 'down'}`, `${s.delta > 0 ? '▲' : '▼'} ${wFmt(Math.abs(s.delta))} kg`));
+    top.append(meta);
+    li.append(top);
+    for (const e of entries.filter(x => x.gymName === name)) li.append(setChips(e));
+    list.append(li);
+  }
+  for (const c of state.history.filter(e => e.date === date && e.kind === 'cardio')) {
+    const li = el('li', 'gh-row');
+    const top = el('div', 'gh-row-head');
+    top.append(el('span', 'gh-cardio', `Cardio · ${c.amount} min`));
+    li.append(top);
+    list.append(li);
+  }
+  card.append(head, list);
+  return card;
+}
+
+function loadEditor(names) {
+  const box = el('div', 'load-box');
+  const head = el('div', 'load-head');
+  head.append(el('strong', '', 'Carga dos próximos treinos'), el('small', '', 'Mude o peso aqui e todos os treinos daqui para frente já começam com ele.'));
+  const list = el('ul', 'load-list');
+  for (const name of names) {
+    const li = el('li', 'load-row');
+    const info = el('div', 'load-info');
+    const last = lastTop(name);
+    const next = nextWeight(name);
+    info.append(histButton(name), el('small', '', last ? `Último treino: ${wFmt(last)} kg` : 'Ainda sem carga registrada'));
+    if (last && next !== last) info.append(trendBadge(Math.round((next - last) * 10) / 10, ' no próximo'));
+    const step = el('div', 'set-weight load-step');
+    const input = document.createElement('input');
+    input.type = 'number'; input.inputMode = 'decimal'; input.min = '0'; input.step = '0.5';
+    input.value = next || ''; input.placeholder = '0';
+    input.setAttribute('aria-label', `Carga em kg dos próximos treinos de ${name}`);
+    const apply = v => { setNextWeight(name, v); renderGymHistory(); };
+    input.onchange = () => apply(input.valueAsNumber || 0);
+    const btn = (t, delta, aria) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-label', `${aria} 2,5 kg em ${name}`); b.onclick = () => apply((nextWeight(name) || 0) + delta); return b; };
+    step.append(btn('−', -2.5, 'Menos'), input, btn('+', 2.5, 'Mais'), el('span', 'unit', 'kg'));
+    li.append(info, step);
+    list.append(li);
+  }
+  box.append(head, list);
+  return box;
+}
+
+const openFolders = new Set();
+const folderLimit = {};
 function renderGymHistory() {
   renderEvolution();
   renderProgress();
@@ -2742,63 +2866,51 @@ function renderGymHistory() {
   }
   const dates = [...byDate.keys()].sort((a, b) => a < b ? 1 : -1);
   get('gym-hist-count').textContent = `${dates.length} ${dates.length === 1 ? 'treino' : 'treinos'}`;
-  const box = get('gym-history');
-  if (!dates.length) { box.replaceChildren(el('p', 'empty', 'Nenhum treino registrado ainda. Inicie uma ficha em Hoje e finalize para guardar séries, repetições e cargas.')); return; }
   const cache = new Map();
   const sessionsFor = n => { if (!cache.has(n)) cache.set(n, new Map(exerciseSessions(n).map(s => [s.date, s]))); return cache.get(n); };
-  const cards = dates.slice(0, gymHistLimit).map(date => {
-    const entries = byDate.get(date);
-    const plan = planFor(entries);
-    if (plan?.exercises?.length) entries.sort((a, b) => { const ia = plan.exercises.indexOf(a.gymName), ib = plan.exercises.indexOf(b.gymName); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
-    const card = el('article', 'gh-day');
-    const head = el('header', 'gh-head');
-    const dateBox = el('div', 'gh-date');
-    const d = parseDate(date);
-    dateBox.append(el('b', '', String(d.getDate())), el('small', '', ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][d.getMonth()]));
-    const titles = el('div', 'gh-titles');
-    titles.append(el('small', '', dayLabel(date)), el('strong', '', plan ? plan.name : 'Treino livre'));
-    const names = [...new Set(entries.map(e => e.gymName))];
-    const sets = entries.reduce((t, e) => t + e.sets, 0);
-    const volume = entries.reduce((t, e) => t + volumeOf(e), 0);
-    const kcal = caloriesOn(date);
-    const summary = el('p', 'gh-sum', [`${names.length} ${names.length === 1 ? 'exercício' : 'exercícios'}`, `${sets} séries`, volume ? `${fmt(volume)} kg de volume` : '', kcal ? `${fmt(kcal)} kcal` : ''].filter(Boolean).join(' · '));
-    titles.append(summary);
-    head.append(dateBox, titles);
-    const list = el('ul', 'gh-list');
-    for (const name of names) {
-      const s = sessionsFor(name).get(date);
-      const li = el('li', 'gh-row');
-      const top = el('div', 'gh-row-head');
-      const thumb = photoThumb(name);
-      if (thumb) { thumb.classList.add('small-thumb'); top.append(thumb); }
-      top.append(histButton(name));
-      const meta = el('span', 'xh-meta');
-      if (s?.pr) meta.append(el('span', 'badge-pr', 'Recorde'));
-      if (s?.delta) meta.append(el('span', `delta ${s.delta > 0 ? 'up' : 'down'}`, `${s.delta > 0 ? '▲' : '▼'} ${wFmt(Math.abs(s.delta))} kg`));
-      top.append(meta);
-      li.append(top);
-      for (const e of entries.filter(x => x.gymName === name)) li.append(setChips(e));
-      list.append(li);
-    }
-    const cardio = state.history.filter(e => e.date === date && e.kind === 'cardio');
-    for (const c of cardio) {
-      const li = el('li', 'gh-row');
-      const top = el('div', 'gh-row-head');
-      top.append(el('span', 'gh-cardio', `Cardio · ${c.amount} min`));
-      li.append(top);
-      list.append(li);
-    }
-    card.append(head, list);
-    return card;
-  });
-  if (dates.length > gymHistLimit) {
-    const more = el('button', 'ghost', `Ver mais treinos (${dates.length - gymHistLimit})`);
-    more.type = 'button';
-    more.style.justifySelf = 'center';
-    more.onclick = () => { gymHistLimit += 8; renderGymHistory(); };
-    cards.push(more);
+  // One folder per workout plan, in the plans' order; old plan names and free workouts after.
+  const folders = new Map(state.workouts.map(w => [w.name, { name: w.name, plan: w, days: [] }]));
+  for (const date of dates) {
+    const plan = planFor(byDate.get(date));
+    const key = plan ? plan.name : 'Treino livre';
+    if (!folders.has(key)) folders.set(key, { name: key, plan, days: [] });
+    folders.get(key).days.push(date);
   }
-  box.replaceChildren(...cards);
+  const box = get('gym-history');
+  const nodes = [...folders.values()].filter(f => f.days.length || f.plan?.exercises?.some(n => !isCardioName(n))).map(f => {
+    const det = document.createElement('details');
+    det.className = 'folder';
+    det.open = openFolders.has(f.name);
+    det.ontoggle = () => { det.open ? openFolders.add(f.name) : openFolders.delete(f.name); };
+    const sum = document.createElement('summary');
+    const icon = el('span', 'folder-icon');
+    icon.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+    const t = el('span', 'folder-title');
+    const days = f.plan?.days?.length ? listPt(f.plan.days.slice().sort((a, b) => a - b).map(d => dayShort[d])) : '';
+    t.append(el('strong', '', f.name), el('small', '', [`${f.days.length} ${f.days.length === 1 ? 'treino' : 'treinos'}`, f.days[0] ? `último ${br(f.days[0]).slice(0, 5)}` : 'nenhum ainda', days].filter(Boolean).join(' · ')));
+    sum.append(icon, t, el('span', 'folder-chev', '›'));
+    det.append(sum);
+    const body = el('div', 'folder-body');
+    const exNames = f.plan?.exercises?.length
+      ? f.plan.exercises.filter(n => !isCardioName(n))
+      : [...new Set(f.days.flatMap(d => byDate.get(d).map(e => e.gymName)))];
+    if (exNames.length) body.append(loadEditor(exNames));
+    if (f.days.length) {
+      body.append(el('p', 'eyebrow', 'Treinos feitos'));
+      const limit = folderLimit[f.name] || 4;
+      for (const date of f.days.slice(0, limit)) body.append(gymDayCard(date, byDate.get(date), f.plan, sessionsFor));
+      if (f.days.length > limit) {
+        const more = el('button', 'ghost small', `Ver mais (${f.days.length - limit})`);
+        more.type = 'button';
+        more.onclick = () => { folderLimit[f.name] = limit + 6; renderGymHistory(); };
+        body.append(more);
+      }
+    } else body.append(el('p', 'field-note', 'Nenhum treino desta ficha registrado ainda.'));
+    det.append(body);
+    return det;
+  });
+  if (!nodes.length) { box.replaceChildren(el('p', 'empty', 'Nenhum treino registrado ainda. Inicie uma ficha em Hoje e finalize para guardar séries, repetições e cargas.')); return; }
+  box.replaceChildren(...nodes);
 }
 
 function renderGym() {
@@ -3221,6 +3333,8 @@ function renderPlans() {
         const text = document.createElement('span');
         text.className = 'step-text';
         text.append(name, info);
+        const nw = isCardioName(n) ? 0 : nextWeight(n);
+        if (last && nw && nw !== Math.max(last.weight || 0, ...setsOf(last).map(st => st.weight || 0))) info.append(` · próximo ${wFmt(nw)} kg`);
         if (last?.weight) {
           const prev = prevTopBefore(n, last.date);
           if (prev) info.append(' ', trendBadge(Math.round((Math.max(last.weight, ...setsOf(last).map(st => st.weight || 0)) - prev.top) * 10) / 10));
@@ -3776,6 +3890,7 @@ function logGym(gymName, sets, reps, weight, quiet = false, detail = null, plan 
   if (detail && detail.length > 1) entry.setsDetail = detail;
   if (plan) entry.plan = plan;
   save({ history: [entry, ...state.history] });
+  if (entry.weight) setNextWeight(gymName, entry.weight, true);
   const released = releasePlanXp(date);
   const g = state.gymExercises.find(x => x.name === gymName);
   const week = weekDates();
@@ -3828,7 +3943,8 @@ function startWorkout(planName) {
       if (isCardioName(name)) return { name, cardio: true, sets: [{ minutes: Number((name.match(/\d+/) || [20])[0]), done: false }] };
       const last = state.history.find(e => e.kind === 'gym' && e.gymName === name);
       const count = 4;
-      return { name, sets: Array.from({ length: count }, () => ({ reps: last?.reps || 10, weight: last?.weight || 0, done: false })) };
+      const w = nextWeight(name);
+      return { name, sets: Array.from({ length: count }, () => ({ reps: last?.reps || 10, weight: w || 0, done: false })) };
     })
   };
   saveSession();
