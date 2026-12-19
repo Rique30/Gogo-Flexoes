@@ -656,6 +656,35 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .ex-hist-link { font-size: .8rem; font-weight: 600; color: var(--muted); }
 .ex-hist-link .more { color: var(--gold); font-weight: 700; }
 
+
+/* Load evolution */
+.delta.same { color: var(--muted); }
+.evo-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.evo-toggle button { padding: .45rem .3rem; font-size: .76rem; font-weight: 700; border-radius: 8px; background: transparent; color: var(--muted); border: 0; justify-content: center; }
+.evo-toggle button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.evo-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.evo-count { display: grid; justify-items: center; padding: .6rem .4rem; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+.evo-count b { font-size: 1.5rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.evo-count small { font-size: .74rem; font-weight: 700; color: var(--muted); }
+.evo-count.up b { color: #7fd1a0; }
+.evo-count.down b { color: #ff8f8f; }
+.evo-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.evo-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; padding: .65rem 0 .65rem .7rem; border-bottom: 1px solid var(--line); position: relative; }
+.evo-row:last-child { border-bottom: 0; }
+.evo-row::before { content: ""; position: absolute; left: 0; top: .7rem; bottom: .7rem; width: 3px; border-radius: 3px; background: var(--line-strong); }
+.evo-row.up::before { background: #7fd1a0; }
+.evo-row.down::before { background: #ff8f8f; }
+.evo-name { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.evo-name small { font-size: .76rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.evo-row > .delta { flex: none; white-space: nowrap; }
+.session-cmp { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; font-size: .76rem; color: var(--muted); margin-top: .1rem; }
+
+.evo-bar { position: relative; flex: 0 0 100%; height: 10px; border-radius: 4px; background: linear-gradient(90deg, transparent calc(50% - .5px), var(--line-strong) calc(50% - .5px), var(--line-strong) calc(50% + .5px), transparent calc(50% + .5px)), var(--bg); }
+.evo-bar i { position: absolute; top: 1px; bottom: 1px; border-radius: 3px; background: var(--muted); transition: width .6s var(--ease); }
+.evo-row.up .evo-bar i { background: #7fd1a0; }
+.evo-row.down .evo-bar i { background: #ff8f8f; }
+.evo-axis { display: flex; justify-content: space-between; font-size: .7rem; font-weight: 700; color: var(--muted); padding-left: .7rem; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
@@ -815,6 +844,16 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
     </div>
 
     <div class="gym-view stack" data-view="historico" hidden>
+      <section class="card stack" aria-labelledby="evo-title">
+        <div class="plans-head">
+          <div><p class="eyebrow">Subiu ou caiu?</p><h3 id="evo-title" class="section-title">Evolução das cargas</h3></div>
+        </div>
+        <div class="evo-toggle" role="group" aria-label="Comparar com">
+          <button type="button" data-evo="ultimo">Último treino vs anterior</button>
+          <button type="button" data-evo="inicio">Desde o primeiro treino</button>
+        </div>
+        <div id="evo-body" class="stack"></div>
+      </section>
       <section class="card stack" aria-labelledby="prog-title">
         <div class="plans-head">
           <div><p class="eyebrow">Evolução de carga</p><h3 id="prog-title" class="section-title">Progresso por exercício</h3></div>
@@ -2638,7 +2677,62 @@ function planFor(entries) {
   return score >= .4 ? best : null;
 }
 
+/* Load evolution: did the weight go up, down or stay the same? */
+function prevTopBefore(name, date) {
+  const s = exerciseSessions(name).filter(x => x.date < date && x.top > 0);
+  return s.length ? s.at(-1) : null;
+}
+function trendBadge(diff, suffix = '') {
+  const b = el('span', `delta ${diff > 0 ? 'up' : diff < 0 ? 'down' : 'same'}`);
+  b.textContent = diff > 0 ? `▲ +${wFmt(diff)} kg${suffix}` : diff < 0 ? `▼ −${wFmt(-diff)} kg${suffix}` : `= mesma carga${suffix}`;
+  return b;
+}
+let evoMode = 'ultimo';
+function renderEvolution() {
+  const box = get('evo-body');
+  const names = [...new Set(state.history.filter(e => e.kind === 'gym').map(e => e.gymName))];
+  const rows = names.map(name => {
+    const w = exerciseSessions(name).filter(s => s.top > 0);
+    if (w.length < 2) return null;
+    const last = w.at(-1), base = evoMode === 'ultimo' ? w.at(-2) : w[0];
+    return { name, last, base, diff: Math.round((last.top - base.top) * 10) / 10 };
+  }).filter(Boolean).sort((a, b) => b.diff - a.diff || a.name.localeCompare(b.name, 'pt-BR'));
+  for (const b of document.querySelectorAll('[data-evo]')) b.setAttribute('aria-pressed', String(b.dataset.evo === evoMode));
+  if (!rows.length) {
+    box.replaceChildren(el('p', 'empty', 'A evolução aparece quando um exercício tiver pelo menos dois treinos com carga. Registre o peso de cada série ao treinar.'));
+    return;
+  }
+  const up = rows.filter(r => r.diff > 0).length, down = rows.filter(r => r.diff < 0).length, same = rows.length - up - down;
+  const counts = el('div', 'evo-counts');
+  for (const [n, label, cls] of [[up, up === 1 ? 'subiu' : 'subiram', 'up'], [same, same === 1 ? 'manteve' : 'mantiveram', 'same'], [down, down === 1 ? 'caiu' : 'caíram', 'down']]) {
+    const c = el('div', `evo-count ${cls}`);
+    c.append(el('b', '', String(n)), el('small', '', label));
+    counts.append(c);
+  }
+  const list = el('ul', 'evo-list');
+  const maxAbs = Math.max(...rows.map(x => Math.abs(x.diff)), 1);
+  for (const r of rows) {
+    const li = el('li', `evo-row ${r.diff > 0 ? 'up' : r.diff < 0 ? 'down' : 'same'}`);
+    const left = el('div', 'evo-name');
+    left.append(histButton(r.name), el('small', '', `${br(r.base.date).slice(0, 5)}: ${wFmt(r.base.top)} kg → ${br(r.last.date).slice(0, 5)}: ${wFmt(r.last.top)} kg`));
+    const track = el('div', 'evo-bar');
+    track.setAttribute('aria-hidden', 'true');
+    const fill = el('i');
+    const pct = Math.abs(r.diff) / maxAbs * 50;
+    fill.style.width = r.diff ? `max(${pct}%, 3px)` : '3px';
+    if (r.diff < 0) fill.style.right = '50%'; else fill.style.left = r.diff ? '50%' : 'calc(50% - 1.5px)';
+    track.append(fill);
+    li.append(left, trendBadge(r.diff), track);
+    list.append(li);
+  }
+  const axis = el('div', 'evo-axis');
+  axis.append(el('span', '', '◀ caiu'), el('span', '', '0'), el('span', '', 'subiu ▶'));
+  box.replaceChildren(counts, axis, list);
+}
+for (const b of document.querySelectorAll('[data-evo]')) b.onclick = () => { evoMode = b.dataset.evo; renderEvolution(); };
+
 function renderGymHistory() {
+  renderEvolution();
   renderProgress();
   const byDate = new Map();
   for (const e of state.history) {
@@ -3127,6 +3221,10 @@ function renderPlans() {
         const text = document.createElement('span');
         text.className = 'step-text';
         text.append(name, info);
+        if (last?.weight) {
+          const prev = prevTopBefore(n, last.date);
+          if (prev) info.append(' ', trendBadge(Math.round((Math.max(last.weight, ...setsOf(last).map(st => st.weight || 0)) - prev.top) * 10) / 10));
+        }
         li.append(check, ...(thumb ? [thumb] : []), text);
         if (!isDone) {
           const b = document.createElement('button');
@@ -3814,6 +3912,16 @@ function renderSession() {
     const last = state.history.find(e => e.kind === 'gym' && e.gymName === x.name);
     meta.textContent = x.cardio ? 'Cardio' : `${doneSets}/${x.sets.length} séries${last ? ` · último (${br(last.date).slice(0, 5)}): ${gymText(last)}` : ''}`;
     title.append(name, meta);
+    if (!x.cardio) {
+      const prev = prevTopBefore(x.name, localDate());
+      const now = Math.max(0, ...x.sets.map(st => st.weight || 0));
+      if (prev && now > 0) {
+        const cmp = el('small', 'session-cmp');
+        cmp.append(`Última vez (${br(prev.date).slice(0, 5)}): ${wFmt(prev.top)} kg · hoje ${wFmt(now)} kg`, trendBadge(Math.round((now - prev.top) * 10) / 10));
+        meta.textContent = `${doneSets}/${x.sets.length} séries`;
+        title.append(cmp);
+      }
+    }
     const allDone = doneSets === x.sets.length;
     const all = document.createElement('button');
     all.type = 'button';
@@ -3942,6 +4050,7 @@ function finishSession() {
   const before = standing();
   const minutes = Math.max(1, Math.round((Date.now() - session.startedAt) / 60000));
   let logged = 0;
+  const evo = { up: 0, down: 0, same: 0 };
   for (const x of session.exercises) {
     const done = x.sets.filter(st => st.done);
     if (!done.length) continue;
@@ -3953,6 +4062,8 @@ function finishSession() {
     } else {
       const reps = Math.max(1, Math.round(done.reduce((t, st) => t + (st.reps || 0), 0) / done.length));
       const weight = Math.max(0, ...done.map(st => st.weight || 0));
+      const prev = prevTopBefore(x.name, localDate());
+      if (prev && weight > 0) evo[weight > prev.top ? 'up' : weight < prev.top ? 'down' : 'same'] += 1;
       logGym(x.name, done.length, reps, weight, true, done.map(st => ({ reps: Math.round(st.reps || 0), weight: Math.round((st.weight || 0) * 10) / 10 })), session.planName);
     }
   }
@@ -3961,6 +4072,7 @@ function finishSession() {
   saveSession();
   closeSession();
   toast('Treino finalizado', `${name.split(' — ')[0]} · ${minutes} min · ${logged} ${logged === 1 ? 'exercício registrado' : 'exercícios registrados'}`, 'big');
+  if (evo.up + evo.down + evo.same) toast(evo.up ? 'Carga subiu' : 'Evolução da carga', [evo.up && `${evo.up} ${evo.up === 1 ? 'exercício subiu' : 'exercícios subiram'}`, evo.same && `${evo.same} ${evo.same === 1 ? 'manteve' : 'mantiveram'}`, evo.down && `${evo.down} ${evo.down === 1 ? 'caiu' : 'caíram'}`].filter(Boolean).join(' · ') + '. Veja em Academia › Histórico.', evo.up ? 'big' : '');
   celebrate(before);
   render();
 }
